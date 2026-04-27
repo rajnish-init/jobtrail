@@ -1,0 +1,94 @@
+// Import/export so your data is never locked in.
+
+const FIELDS = ['company', 'role', 'status', 'source', 'url', 'appliedOn', 'respondedOn', 'lastContactOn', 'contactName', 'salary', 'notes'];
+
+const q = (v) => {
+  const s = v == null ? '' : String(v);
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
+export function toCsv(apps) {
+  const header = [...FIELDS, 'followUps'];
+  const rows = apps.map((a) => [...FIELDS.map((f) => q(a[f])), q((a.followUps || []).join(' '))].join(','));
+  return [header.join(','), ...rows].join('\n') + '\n';
+}
+
+export function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') {
+      row.push(field);
+      field = '';
+    } else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field);
+      if (row.some((x) => x !== '')) rows.push(row);
+      row = [];
+      field = '';
+    } else field += c;
+  }
+  row.push(field);
+  if (row.some((x) => x !== '')) rows.push(row);
+  return rows;
+}
+
+/** Accepts our own export or a hand-made spreadsheet with at least Company and Role columns. */
+export function fromCsv(text, newId = () => Math.random().toString(36).slice(2)) {
+  const [header, ...rows] = parseCsv(text.replace(/^﻿/, ''));
+  if (!header) return [];
+  const norm = header.map((h) => h.trim().toLowerCase().replace(/[^a-z]/g, ''));
+  const alias = {
+    company: ['company', 'employer', 'organisation', 'organization'],
+    role: ['role', 'title', 'jobtitle', 'position'],
+    status: ['status', 'stage'],
+    source: ['source', 'via', 'board', 'platform'],
+    url: ['url', 'link', 'joblink'],
+    appliedOn: ['appliedon', 'applied', 'dateapplied', 'applieddate', 'date'],
+    respondedOn: ['respondedon', 'responsedate'],
+    lastContactOn: ['lastcontacton', 'lastcontact'],
+    contactName: ['contactname', 'contact', 'recruiter'],
+    salary: ['salary', 'pay', 'compensation'],
+    notes: ['notes', 'note', 'comments'],
+    followUps: ['followups'],
+  };
+  const idx = {};
+  for (const [k, names] of Object.entries(alias)) idx[k] = norm.findIndex((h) => names.includes(h));
+  if (idx.company < 0 || idx.role < 0) throw new Error('The CSV needs at least "Company" and "Role" columns.');
+  return rows.map((r) => {
+    const get = (k) => (idx[k] >= 0 ? (r[idx[k]] || '').trim() : '');
+    const status = get('status').toLowerCase();
+    return {
+      id: newId(),
+      company: get('company'),
+      role: get('role'),
+      status: status || (get('appliedOn') ? 'applied' : 'saved'),
+      source: get('source'),
+      url: get('url'),
+      appliedOn: isoDate(get('appliedOn')),
+      respondedOn: isoDate(get('respondedOn')),
+      lastContactOn: isoDate(get('lastContactOn')),
+      contactName: get('contactName'),
+      salary: get('salary'),
+      notes: get('notes'),
+      followUps: get('followUps').split(/\s+/).filter(Boolean),
+    };
+  });
+}
+
+function isoDate(s) {
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const d = new Date(s);
+  return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+}

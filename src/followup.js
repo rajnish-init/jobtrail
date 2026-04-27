@@ -1,0 +1,122 @@
+// What should you do about each application today?
+
+export const STATUSES = ['saved', 'applied', 'screening', 'interviewing', 'offer', 'rejected', 'ghosted', 'withdrawn'];
+export const CLOSED = new Set(['offer', 'rejected', 'ghosted', 'withdrawn']);
+
+const DAY = 86400000;
+
+export function daysBetween(a, b) {
+  return Math.floor((startOfDay(b) - startOfDay(a)) / DAY);
+}
+const startOfDay = (d) => {
+  const x = new Date(d);
+  return Date.UTC(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate());
+};
+
+/**
+ * app: { id, company, role, status, appliedOn, lastContactOn, followUps: [dateStr], contactName }
+ * Returns null or { kind, urgency (0-3), text, template }
+ */
+export function nextAction(app, today = new Date()) {
+  if (CLOSED.has(app.status)) return null;
+
+  if (app.status === 'saved') {
+    if (!app.savedOn) return null;
+    const d = daysBetween(app.savedOn, today);
+    if (d >= 5) return { kind: 'apply', urgency: 1, text: `Saved ${d} days ago. Apply or archive it.` };
+    return null;
+  }
+
+  const last = latest([app.lastContactOn, app.appliedOn, ...(app.followUps || [])]);
+  if (!last) return null;
+  const quiet = daysBetween(last, today);
+  const nudges = (app.followUps || []).length;
+
+  if (app.status === 'applied') {
+    if (nudges === 0 && quiet >= 7) return act('follow-up', 2, `No reply ${quiet} days after applying. Send a short follow-up.`, 'first', app);
+    if (nudges === 1 && quiet >= 7) return act('follow-up', 2, `Still quiet ${quiet} days after your follow-up. One last nudge.`, 'second', app);
+    if (nudges >= 2 && quiet >= 14) return { kind: 'close', urgency: 1, text: `${quiet} days of silence after ${nudges} follow-ups. Mark it as ghosted and move on.` };
+    return null;
+  }
+
+  if (app.status === 'screening' || app.status === 'interviewing') {
+    if (quiet >= 5 && nudges === 0) return act('follow-up', 3, `${quiet} days since your last conversation. Ask about next steps.`, 'interview', app);
+    if (quiet >= 7) return act('follow-up', 2, `${quiet} days without news after an interview. Check in again.`, 'interview', app);
+  }
+  return null;
+}
+
+function act(kind, urgency, text, template, app) {
+  return { kind, urgency, text, template: followUpEmail(template, app) };
+}
+
+function latest(dates) {
+  const ds = dates.filter(Boolean).map((d) => new Date(d));
+  if (!ds.length) return null;
+  return new Date(Math.max(...ds));
+}
+
+export function followUpEmail(kind, app) {
+  const hi = app.contactName ? `Hi ${app.contactName.split(' ')[0]},` : 'Hi,';
+  const role = app.role || 'the role';
+  const co = app.company || 'your team';
+  if (kind === 'interview') {
+    return {
+      subject: `Following up: ${role} interview`,
+      body: `${hi}\n\nThanks again for taking the time to talk with me about the ${role} role. I enjoyed learning more about ${co} and I'm still very interested.\n\nIs there an update on next steps or timing? Happy to send anything else that would help.\n\nBest,\n`,
+    };
+  }
+  if (kind === 'second') {
+    return {
+      subject: `Re: ${role} application`,
+      body: `${hi}\n\nI wanted to follow up once more on my application for ${role}. If the role has been filled or put on hold, I'd appreciate knowing either way so I can plan accordingly.\n\nThanks for your time,\n`,
+    };
+  }
+  return {
+    subject: `${role} application: following up`,
+    body: `${hi}\n\nI applied for the ${role} position at ${co} recently and wanted to check in on its status. I'm excited about the role, and my experience lines up well with what you're looking for.\n\nWould you be able to share where things stand in the process?\n\nBest,\n`,
+  };
+}
+
+/** Pipeline stats so you can see what's working. */
+export function stats(apps, today = new Date()) {
+  const sent = apps.filter((a) => a.appliedOn);
+  const responded = sent.filter((a) => a.respondedOn || ['screening', 'interviewing', 'offer', 'rejected'].includes(a.status));
+  const interviews = sent.filter((a) => ['interviewing', 'offer'].includes(a.status) || a.interviewed);
+  const ghosted = sent.filter((a) => a.status === 'ghosted');
+  const responseDays = responded.filter((a) => a.respondedOn).map((a) => daysBetween(a.appliedOn, a.respondedOn));
+
+  const bySource = {};
+  for (const a of sent) {
+    const s = (a.source || 'other').toLowerCase();
+    bySource[s] ??= { sent: 0, responded: 0 };
+    bySource[s].sent++;
+    if (responded.includes(a)) bySource[s].responded++;
+  }
+
+  const weekAgo = new Date(startOfDay(today) - 6 * DAY);
+  return {
+    sent: sent.length,
+    thisWeek: sent.filter((a) => new Date(a.appliedOn) >= weekAgo).length,
+    responseRate: sent.length ? responded.length / sent.length : 0,
+    interviewRate: sent.length ? interviews.length / sent.length : 0,
+    ghostRate: sent.length ? ghosted.length / sent.length : 0,
+    medianDaysToResponse: median(responseDays),
+    bySource,
+  };
+}
+
+function median(xs) {
+  if (!xs.length) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+/** Applications that need something from you today, most urgent first. */
+export function agenda(apps, today = new Date()) {
+  return apps
+    .map((app) => ({ app, action: nextAction(app, today) }))
+    .filter((x) => x.action)
+    .sort((a, b) => b.action.urgency - a.action.urgency);
+}
