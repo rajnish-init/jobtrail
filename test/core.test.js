@@ -1,0 +1,128 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ghostScore } from '../src/ghost.js';
+import { nextAction, agenda, stats, daysBetween } from '../src/followup.js';
+import { toCsv, fromCsv } from '../src/io.js';
+
+const TODAY = new Date('2026-05-21T10:00:00Z');
+const daysAgo = (n) => new Date(TODAY.getTime() - n * 86400000).toISOString().slice(0, 10);
+const LONG = 'We are building payments infrastructure for small businesses. '.repeat(15);
+
+test('ghostScore: a fresh, specific posting is low risk', () => {
+  const r = ghostScore({ postedDaysAgo: 4, salaryListed: true, hiringManagerNamed: true, description: LONG });
+  assert.equal(r.level, 'low');
+  assert.equal(r.score, 0);
+});
+
+test('ghostScore: old, reposted talent-pool listing is high risk, with reasons', () => {
+  const r = ghostScore({
+    postedDaysAgo: 75,
+    repostCount: 3,
+    salaryListed: false,
+    description: 'Join our talent community! We are always hiring rockstar ninjas in a fast-paced environment.',
+  });
+  assert.equal(r.level, 'high');
+  assert.equal(r.score, 100);
+  assert.ok(r.reasons.some((x) => /talent-pool/.test(x.text)));
+  assert.ok(r.reasons.some((x) => /Reposted 3 times/.test(x.text)));
+  // reasons are sorted by weight
+  for (let i = 1; i < r.reasons.length; i++) assert.ok(r.reasons[i - 1].weight >= r.reasons[i].weight);
+});
+
+test('ghostScore: medium band', () => {
+  const r = ghostScore({ postedDaysAgo: 40, salaryListed: false, description: LONG });
+  assert.equal(r.score, 25);
+  assert.equal(r.level, 'medium');
+});
+
+test('nextAction: nothing to do in the first week after applying', () => {
+  assert.equal(nextAction({ status: 'applied', appliedOn: daysAgo(3) }, TODAY), null);
+});
+
+test('nextAction: first, second and final follow-up escalation', () => {
+  const app = { company: 'Acme', role: 'Backend Engineer', status: 'applied', appliedOn: daysAgo(8), contactName: 'Priya Shah' };
+  const first = nextAction(app, TODAY);
+  assert.equal(first.kind, 'follow-up');
+  assert.match(first.template.body, /^Hi Priya,/);
+  assert.match(first.template.subject, /Backend Engineer/);
+
+  app.followUps = [daysAgo(2)];
+  assert.equal(nextAction(app, TODAY), null, 'just followed up');
+  app.followUps = [daysAgo(9)];
+  assert.match(nextAction(app, TODAY).template.body, /filled or put on hold/);
+
+  app.appliedOn = daysAgo(40);
+  app.followUps = [daysAgo(30), daysAgo(15)];
+  assert.equal(nextAction(app, TODAY).kind, 'close');
+});
+
+test('nextAction: interview follow-ups are more urgent', () => {
+  const a = nextAction({ role: 'PM', status: 'interviewing', appliedOn: daysAgo(20), lastContactOn: daysAgo(6) }, TODAY);
+  assert.equal(a.urgency, 3);
+  assert.match(a.template.subject, /interview/);
+});
+
+test('nextAction: closed applications need nothing', () => {
+  for (const status of ['offer', 'rejected', 'ghosted', 'withdrawn']) {
+    assert.equal(nextAction({ status, appliedOn: daysAgo(90) }, TODAY), null);
+  }
+});
+
+test('agenda sorts by urgency', () => {
+  const list = agenda(
+    [
+      { id: 1, status: 'applied', appliedOn: daysAgo(10) },
+      { id: 2, status: 'interviewing', appliedOn: daysAgo(20), lastContactOn: daysAgo(6) },
+      { id: 3, status: 'saved', savedOn: daysAgo(9) },
+      { id: 4, status: 'applied', appliedOn: daysAgo(1) },
+    ],
+    TODAY,
+  );
+  assert.deepEqual(list.map((x) => x.app.id), [2, 1, 3]);
+});
+
+test('stats: response rate, median time and by-source breakdown', () => {
+  const s = stats(
+    [
+      { source: 'LinkedIn', status: 'rejected', appliedOn: daysAgo(30), respondedOn: daysAgo(20) },
+      { source: 'LinkedIn', status: 'ghosted', appliedOn: daysAgo(30) },
+      { source: 'LinkedIn', status: 'applied', appliedOn: daysAgo(2) },
+      { source: 'Referral', status: 'interviewing', appliedOn: daysAgo(14), respondedOn: daysAgo(10) },
+      { status: 'saved' },
+    ],
+    TODAY,
+  );
+  assert.equal(s.sent, 4);
+  assert.equal(s.thisWeek, 1);
+  assert.equal(s.responseRate, 0.5);
+  assert.equal(s.interviewRate, 0.25);
+  assert.equal(s.ghostRate, 0.25);
+  assert.equal(s.medianDaysToResponse, 7);
+  assert.deepEqual(s.bySource.referral, { sent: 1, responded: 1 });
+  assert.deepEqual(s.bySource.linkedin, { sent: 3, responded: 1 });
+});
+
+test('daysBetween ignores time of day', () => {
+  assert.equal(daysBetween('2026-05-01T23:59:00Z', '2026-05-02T00:01:00Z'), 1);
+});
+
+test('CSV round trip keeps data, including commas and quotes', () => {
+  const apps = [
+    { id: 'a', company: 'Acme, Inc.', role: 'Dev "II"', status: 'applied', appliedOn: '2026-05-01', followUps: ['2026-05-09'], notes: 'line1\nline2' },
+  ];
+  let n = 0;
+  const back = fromCsv(toCsv(apps), () => `id${n++}`);
+  assert.equal(back.length, 1);
+  assert.equal(back[0].company, 'Acme, Inc.');
+  assert.equal(back[0].role, 'Dev "II"');
+  assert.equal(back[0].notes, 'line1\nline2');
+  assert.deepEqual(back[0].followUps, ['2026-05-09']);
+});
+
+test('fromCsv accepts a hand-made spreadsheet', () => {
+  const apps = fromCsv('Company,Job Title,Date Applied,Link\nGlobex,Data Analyst,2026-04-02,https://x.test/1\nInitech,QA,,\n');
+  assert.equal(apps[0].role, 'Data Analyst');
+  assert.equal(apps[0].status, 'applied');
+  assert.equal(apps[1].status, 'saved');
+  assert.throws(() => fromCsv('Name,Date\nx,y\n'), /Company/);
+});
