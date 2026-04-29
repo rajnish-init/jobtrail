@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>jobtrail</title>
+  <meta name="description" content="Job application tracker that tells you who to follow up with today and flags likely ghost jobs.">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>jobtrail</h1>
+      <p class="tag">Know who to chase today, and which listings aren't worth your time.</p>
+    </div>
+    <div class="actions">
+      <button id="add" class="primary">+ Add application</button>
+      <label class="btn">Import CSV<input type="file" id="import" accept=".csv" hidden></label>
+      <button id="export">Export CSV</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats" id="stats" aria-label="Pipeline stats"></section>
+
+    <section class="card">
+      <h2>Today</h2>
+      <ul id="agenda" class="agenda"></ul>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2>Applications</h2>
+        <select id="filter" aria-label="Filter by status">
+          <option value="open">Open</option>
+          <option value="all">All</option>
+          <option value="closed">Closed</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Role</th><th>Status</th><th>Applied</th><th>Ghost risk</th><th></th></tr></thead>
+          <tbody id="apps"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="editor">
+    <form id="form" method="dialog">
+      <h2 id="form-title">Add application</h2>
+      <div class="grid">
+        <label>Company <input name="company" required></label>
+        <label>Role <input name="role" required></label>
+        <label>Link <input name="url" type="url" placeholder="https://"></label>
+        <label>Source <input name="source" list="sources" placeholder="LinkedIn, referral…"></label>
+        <label>Status <select name="status"></select></label>
+        <label>Applied on <input name="appliedOn" type="date"></label>
+        <label>Last contact <input name="lastContactOn" type="date"></label>
+        <label>Contact name <input name="contactName" placeholder="Recruiter or hiring manager"></label>
+      </div>
+      <datalist id="sources"><option>LinkedIn</option><option>Referral</option><option>Company site</option><option>Indeed</option><option>Wellfound</option><option>Recruiter</option></datalist>
+
+      <fieldset>
+        <legend>Ghost job check <span id="ghost-live" class="pill"></span></legend>
+        <div class="grid">
+          <label>Posted (days ago) <input name="postedDaysAgo" type="number" min="0"></label>
+          <label>Times reposted <input name="repostCount" type="number" min="0"></label>
+          <label>Salary listed?
+            <select name="salaryListed"><option value="">Don't know</option><option value="yes">Yes</option><option value="no">No</option></select>
+          </label>
+          <label>Applicants <input name="applicants" type="number" min="0"></label>
+          <label>On company careers page?
+            <select name="companyCareersPage"><option value="unknown">Didn't check</option><option value="listed">Yes</option><option value="missing">No</option></select>
+          </label>
+          <label class="check"><input type="checkbox" name="recentLayoffs"> Recent layoffs or freeze</label>
+          <label class="check"><input type="checkbox" name="hiringManagerNamed"> Hiring manager named</label>
+        </div>
+        <label>Job description <textarea name="description" rows="4" placeholder="Paste it here to check for talent-pool language"></textarea></label>
+        <ul id="ghost-reasons" class="reasons"></ul>
+      </fieldset>
+
+      <label>Notes <textarea name="notes" rows="2"></textarea></label>
+      <div class="dialog-actions">
+        <button type="button" id="cancel">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer>Your data stays in this browser. Export a CSV to back it up. · <a href="https://github.com/rajnish-init/jobtrail">GitHub</a></footer>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
