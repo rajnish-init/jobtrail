@@ -52,7 +52,16 @@ export async function boot(opts = {}) {
     const v = JSON.parse(w.localStorage.getItem(key));
     return Array.isArray(v) ? v : v?.apps;
   };
-  return { window: w, document: w.document, $, $$, text, click, setValue, downloads, lastDownload, alerts, stored };
+  /** Simulate choosing a file in an <input type=file>. */
+  const chooseFile = async (selector, name, content) => {
+    const input = $(selector);
+    const file = new w.File([content], name);
+    file.text = async () => content; // jsdom's File lacks text()
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    input.dispatchEvent(new w.Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 0));
+  };
+  return { window: w, document: w.document, $, $$, text, click, setValue, downloads, lastDownload, alerts, stored, chooseFile };
 }
 
 export const daysAgo = (n) => {

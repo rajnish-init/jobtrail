@@ -144,3 +144,20 @@ export function mergeById(current, incoming) {
   }
   return { apps: [...byId.values()], added, updated };
 }
+
+const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+/** Same company + role + applied date = same application, however it's capitalised. */
+export const dedupeKey = (a) => `${norm(a.company)}|${norm(a.role)}|${a.appliedOn || ''}`;
+
+/** Drop incoming rows that already exist (or repeat within the file). */
+export function withoutDuplicates(current, incoming) {
+  const seen = new Set(current.map(dedupeKey));
+  const fresh = [];
+  for (const a of incoming) {
+    const k = dedupeKey(a);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    fresh.push(a);
+  }
+  return { fresh, skipped: incoming.length - fresh.length };
+}

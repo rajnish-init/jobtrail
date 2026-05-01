@@ -1,6 +1,6 @@
 import { ghostScore } from './ghost.js';
 import { STATUSES, CLOSED, agenda, stats } from './followup.js';
-import { toCsv, fromCsv, toBackup, fromBackup, mergeById } from './io.js';
+import { toCsv, fromCsv, toBackup, fromBackup, mergeById, withoutDuplicates } from './io.js';
 import { esc, safeUrl } from './util.js';
 import { addDays, daysBetween } from './dates.js';
 import { createStore, uid } from './store.js';
@@ -224,9 +224,9 @@ $('#import').addEventListener('change', async (e) => {
       store.replaceAll(apps);
       alert(`Restored ${plural(added)}${updated ? `, updated ${updated}` : ''}.`);
     } else {
-      const imported = fromCsv(text, uid);
-      store.addMany(imported);
-      alert(`Imported ${plural(imported.length)}.`);
+      const { fresh, skipped } = withoutDuplicates(store.apps, fromCsv(text, uid));
+      if (fresh.length) store.addMany(fresh);
+      alert(`Imported ${plural(fresh.length)}${skipped ? ` (skipped ${skipped} already in your list)` : ''}.`);
     }
   } catch (err) {
     alert(err.message);
