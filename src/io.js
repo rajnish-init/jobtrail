@@ -1,4 +1,26 @@
 // Import/export so your data is never locked in.
+import { STATUSES } from './followup.js';
+
+// Words people (and other trackers) use for each stage.
+const STATUS_WORDS = [
+  ['saved', /^(saved|wishlist|wish ?list|bookmarked|interested|to ?apply|todo|planned|backlog)$/],
+  ['applied', /^(applied|submitted|sent|application sent|pending|in review|under review|waiting)$/],
+  ['screening', /^(screen(ing)?|phone ?screen|recruiter ?(call|screen)|hr ?(call|screen)|assessment|take ?home|oa|online assessment)$/],
+  ['interviewing', /^(interview(s|ing|ed)?|on ?site|final( round)?|technical( interview)?|panel|2nd round|second round)$/],
+  ['offer', /^(offer(ed)?|accepted|hired|offer received)$/],
+  ['rejected', /^(rejected|rejection|declined|denied|not selected|no|unsuccessful|closed)$/],
+  ['ghosted', /^(ghosted|no (response|reply)|silent|never heard back)$/],
+  ['withdrawn', /^(withdrawn|withdrew|archived|not interested|passed)$/],
+];
+
+/** Map a free-text status to one of STATUSES, or null if it isn't recognised. */
+export function normalizeStatus(raw) {
+  const s = String(raw ?? '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+  if (!s) return null;
+  if (STATUSES.includes(s)) return s;
+  for (const [status, re] of STATUS_WORDS) if (re.test(s)) return status;
+  return null;
+}
 
 const FIELDS = ['company', 'role', 'status', 'source', 'url', 'appliedOn', 'respondedOn', 'lastContactOn', 'contactName', 'salary', 'notes'];
 
@@ -67,7 +89,7 @@ export function fromCsv(text, newId = () => Math.random().toString(36).slice(2))
   if (idx.company < 0 || idx.role < 0) throw new Error('The CSV needs at least "Company" and "Role" columns.');
   return rows.map((r) => {
     const get = (k) => (idx[k] >= 0 ? (r[idx[k]] || '').trim() : '');
-    const status = get('status').toLowerCase();
+    const status = normalizeStatus(get('status'));
     return {
       id: newId(),
       company: get('company'),

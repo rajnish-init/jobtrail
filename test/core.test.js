@@ -126,3 +126,20 @@ test('fromCsv accepts a hand-made spreadsheet', () => {
   assert.equal(apps[1].status, 'saved');
   assert.throws(() => fromCsv('Name,Date\nx,y\n'), /Company/);
 });
+
+test('normalizeStatus maps common words from spreadsheets and other trackers', async () => {
+  const { normalizeStatus } = await import('../src/io.js');
+  const cases = {
+    Interview: 'interviewing', 'Phone Screen': 'screening', 'On-site': 'interviewing', Wishlist: 'saved',
+    Rejected: 'rejected', 'No response': 'ghosted', Withdrew: 'withdrawn', 'Offer received': 'offer',
+    APPLIED: 'applied', 'take_home': 'screening',
+  };
+  for (const [raw, want] of Object.entries(cases)) assert.equal(normalizeStatus(raw), want, raw);
+  assert.equal(normalizeStatus('banana'), null);
+  assert.equal(normalizeStatus(''), null);
+});
+
+test('fromCsv never produces an unknown status', () => {
+  const apps = fromCsv('Company,Role,Status,Date Applied\nA,Dev,Interview,2026-04-01\nB,Dev,???,2026-04-01\nC,Dev,???,\n');
+  assert.deepEqual(apps.map((a) => a.status), ['interviewing', 'applied', 'saved']);
+});
