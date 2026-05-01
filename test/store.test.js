@@ -65,3 +65,15 @@ test('a failing storage emits an error but keeps working in memory', () => {
   assert.equal(s.apps.length, 1);
   assert.deepEqual(errors, ['QuotaExceededError']);
 });
+
+test('reload picks up data written elsewhere and notifies', () => {
+  const storage = memoryStorage();
+  const s = createStore({ storage, clock });
+  s.add({ company: 'A', role: 'R' });
+  storage.setItem('jobtrail.apps', JSON.stringify({ version: 3, apps: [] }));
+  const seen = [];
+  s.subscribe((c) => seen.push(c.type));
+  s.reload();
+  assert.equal(s.apps.length, 0);
+  assert.deepEqual(seen, ['external']);
+});

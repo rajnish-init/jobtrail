@@ -62,6 +62,12 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
 
   return {
     load,
+    key,
+    /** Another tab changed storage: pick up its data instead of later overwriting it. */
+    reload() {
+      load();
+      emit({ type: 'external' });
+    },
     get apps() {
       return apps;
     },

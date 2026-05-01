@@ -156,3 +156,14 @@ test('storage failures are reported once with a backup action', async () => {
   assert.match(errs[0].textContent, /Couldn't save/);
   assert.match(ui.text('#apps'), /Globex/, 'keeps working in memory');
 });
+
+test('changes made in another tab show up without a reload', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'a', company: 'Acme', role: 'Dev', status: 'applied', appliedOn: daysAgo(1), followUps: [] }] } });
+  const other = { version: 3, apps: [{ id: 'a', company: 'Acme', role: 'Dev', status: 'applied', appliedOn: daysAgo(1), followUps: [] }, { id: 'b', company: 'Globex', role: 'QA', status: 'applied', appliedOn: daysAgo(1), followUps: [] }] };
+  ui.window.localStorage.setItem('jobtrail.apps', JSON.stringify(other));
+  ui.window.dispatchEvent(new ui.window.StorageEvent('storage', { key: 'jobtrail.apps' }));
+  assert.match(ui.text('#apps'), /Globex/);
+  // and a later edit here keeps the other tab's addition
+  ui.setValue('[data-row-status="a"]', 'screening', 'change');
+  assert.deepEqual(ui.stored().map((a) => a.company), ['Acme', 'Globex']);
+});

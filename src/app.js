@@ -33,6 +33,11 @@ store.subscribe((change) => {
   });
 });
 const today = () => store.today();
+
+// Another tab saved: reload so this tab doesn't overwrite it with stale data.
+window.addEventListener('storage', (e) => {
+  if (e.key === store.key) store.reload();
+});
 let editing = null;
 
 const ghostOf = (a) => ghostScore(a.ghost || {}, today());
