@@ -77,3 +77,19 @@ test('reload picks up data written elsewhere and notifies', () => {
   assert.equal(s.apps.length, 0);
   assert.deepEqual(seen, ['external']);
 });
+
+test('history records creation, status changes, follow-ups and notes', () => {
+  const s = createStore({ storage: memoryStorage(), clock });
+  const a = s.add({ company: 'A', role: 'R', status: 'saved' });
+  s.setStatus(a.id, 'applied');
+  s.followUp(a.id);
+  s.note(a.id, '  Spoke to Priya at the meetup  ');
+  s.note(a.id, '   ');
+  s.setStatus(a.id, 'applied'); // no-op, not logged
+  assert.deepEqual(a.history, [
+    { on: '2026-06-03', type: 'created', to: 'saved' },
+    { on: '2026-06-03', type: 'status', from: 'saved', to: 'applied' },
+    { on: '2026-06-03', type: 'follow-up' },
+    { on: '2026-06-03', type: 'note', text: 'Spoke to Priya at the meetup' },
+  ]);
+});

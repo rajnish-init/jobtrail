@@ -53,8 +53,13 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
 
   const find = (id) => apps.find((a) => a.id === id);
 
+  function log(app, entry) {
+    app.history = [...(app.history || []), { on: today(), ...entry }];
+  }
+
   function applyStatus(app, status) {
     if (status === app.status) return;
+    log(app, { type: 'status', from: app.status, to: status });
     if (!app.respondedOn && RESPONDED.includes(status)) app.respondedOn = today();
     if (status === 'applied' && !app.appliedOn) app.appliedOn = today();
     app.status = status;
@@ -80,6 +85,7 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
     add(data) {
       const app = { id: uid(), followUps: [], savedOn: today(), status: 'applied', ...data };
       if (app.status === 'applied' && !app.appliedOn) app.appliedOn = today();
+      log(app, { type: 'created', to: app.status });
       apps.push(app);
       commit({ type: 'add', id: app.id });
       return app;
@@ -104,7 +110,16 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
       const app = find(id);
       if (!app) return null;
       app.followUps = [...(app.followUps || []), today()];
+      log(app, { type: 'follow-up' });
       commit({ type: 'follow-up', id });
+      return app;
+    },
+    note(id, text) {
+      const app = find(id);
+      const t = String(text ?? '').trim();
+      if (!app || !t) return null;
+      log(app, { type: 'note', text: t });
+      commit({ type: 'note', id });
       return app;
     },
     remove(id) {
