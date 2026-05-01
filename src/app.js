@@ -2,10 +2,11 @@ import { ghostScore } from './ghost.js';
 import { STATUSES, CLOSED, agenda, stats } from './followup.js';
 import { toCsv, fromCsv } from './io.js';
 import { esc, safeUrl } from './util.js';
+import { todayISO, addDays } from './dates.js';
 
 const KEY = 'jobtrail.apps';
 const $ = (s) => document.querySelector(s);
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayISO();
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
 const pct = (x) => `${Math.round(x * 100)}%`;
 const fmt = (d) => (d ? new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '—');
@@ -250,7 +251,7 @@ $('#import').addEventListener('change', async (e) => {
 
 // ---------- demo data ----------
 if (new URLSearchParams(location.search).has('demo') && !apps.length) {
-  const ago = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+  const ago = (n) => addDays(today(), -n);
   apps = [
     { id: uid(), company: 'Northwind', role: 'Backend Engineer', status: 'interviewing', source: 'Referral', appliedOn: ago(21), respondedOn: ago(16), lastContactOn: ago(6), contactName: 'Priya Shah', followUps: [], ghost: { postedDaysAgo: 3, salaryListed: true, hiringManagerNamed: true } },
     { id: uid(), company: 'Globex', role: 'Platform Engineer', status: 'applied', source: 'LinkedIn', appliedOn: ago(9), followUps: [], ghost: { postedDaysAgo: 12, salaryListed: true } },

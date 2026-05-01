@@ -3,15 +3,9 @@
 export const STATUSES = ['saved', 'applied', 'screening', 'interviewing', 'offer', 'rejected', 'ghosted', 'withdrawn'];
 export const CLOSED = new Set(['offer', 'rejected', 'ghosted', 'withdrawn']);
 
-const DAY = 86400000;
+import { daysBetween, dayNumber, addDays, todayISO } from './dates.js';
 
-export function daysBetween(a, b) {
-  return Math.floor((startOfDay(b) - startOfDay(a)) / DAY);
-}
-const startOfDay = (d) => {
-  const x = new Date(d);
-  return Date.UTC(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate());
-};
+export { daysBetween };
 
 /**
  * app: { id, company, role, status, appliedOn, lastContactOn, followUps: [dateStr], contactName }
@@ -51,9 +45,9 @@ function act(kind, urgency, text, template, app) {
 }
 
 function latest(dates) {
-  const ds = dates.filter(Boolean).map((d) => new Date(d));
+  const ds = dates.filter(Boolean);
   if (!ds.length) return null;
-  return new Date(Math.max(...ds));
+  return ds.reduce((a, b) => (dayNumber(b) > dayNumber(a) ? b : a));
 }
 
 export function followUpEmail(kind, app) {
@@ -94,10 +88,10 @@ export function stats(apps, today = new Date()) {
     if (responded.includes(a)) bySource[s].responded++;
   }
 
-  const weekAgo = new Date(startOfDay(today) - 6 * DAY);
+  const weekAgo = addDays(todayISO(today), -6);
   return {
     sent: sent.length,
-    thisWeek: sent.filter((a) => new Date(a.appliedOn) >= weekAgo).length,
+    thisWeek: sent.filter((a) => daysBetween(weekAgo, a.appliedOn) >= 0).length,
     responseRate: sent.length ? responded.length / sent.length : 0,
     interviewRate: sent.length ? interviews.length / sent.length : 0,
     ghostRate: sent.length ? ghosted.length / sent.length : 0,
