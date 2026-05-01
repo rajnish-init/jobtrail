@@ -1,0 +1,58 @@
+// Boots index.html + src/app.js inside jsdom so UI flows can be tested in Node.
+import { JSDOM } from 'jsdom';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const GLOBALS = ['window', 'document', 'location', 'localStorage', 'sessionStorage', 'navigator', 'HTMLElement', 'Event', 'KeyboardEvent', 'MouseEvent', 'CustomEvent', 'Node'];
+let boots = 0;
+
+/**
+ * opts: { url, storage: { key: value } }
+ * returns { window, document, $, $$, click, setValue, downloads, alerts, text }
+ */
+export async function boot(opts = {}) {
+  const html = readFileSync(ROOT + 'index.html', 'utf8').replace(/<script[^>]*src="src\/app.js"[^>]*><\/script>/, '');
+  const dom = new JSDOM(html, { url: opts.url || 'http://localhost/', pretendToBeVisual: true });
+  const w = dom.window;
+  for (const [k, v] of Object.entries(opts.storage || {})) w.localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+  for (const k of GLOBALS) Object.defineProperty(globalThis, k, { value: w[k], configurable: true, writable: true });
+
+  const alerts = [];
+  const downloads = [];
+  w.alert = globalThis.alert = (m) => alerts.push(m);
+  w.confirm = globalThis.confirm = () => true;
+  w.HTMLElement.prototype.scrollIntoView = () => {};
+  w.HTMLAnchorElement.prototype.click = function () {
+    downloads.push({ name: this.download, href: this.href });
+  };
+  globalThis.URL.createObjectURL = (blob) => {
+    downloads.push({ blob });
+    return 'blob:test';
+  };
+  globalThis.URL.revokeObjectURL = () => {};
+
+  await import(`${ROOT}src/app.js?boot=${++boots}`);
+
+  const $ = (s) => w.document.querySelector(s);
+  const $$ = (s) => [...w.document.querySelectorAll(s)];
+  const text = (el) => (typeof el === 'string' ? $(el) : el).textContent.replace(/\s+/g, ' ').trim();
+  const click = (el) => (typeof el === 'string' ? $(el) : el).dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+  const setValue = (el, value, type = 'input') => {
+    el = typeof el === 'string' ? $(el) : el;
+    if (el.type === 'checkbox') el.checked = value;
+    else el.value = value;
+    el.dispatchEvent(new w.Event(type, { bubbles: true }));
+  };
+  const lastDownload = async () => {
+    const b = downloads.filter((d) => d.blob).pop();
+    return b ? b.blob.text() : null;
+  };
+  const stored = (key = 'jobtrail.apps') => JSON.parse(w.localStorage.getItem(key));
+  return { window: w, document: w.document, $, $$, text, click, setValue, downloads, lastDownload, alerts, stored };
+}
+
+export const daysAgo = (n) => {
+  const d = new Date(Date.now() - n * 86400000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};

@@ -1,0 +1,69 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { boot, daysAgo } from './helpers/dom.js';
+
+test('demo mode loads sample data, stats and the today list', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  assert.equal(ui.$$('.stat').length, 6);
+  const agenda = ui.text('#agenda');
+  assert.match(agenda, /Northwind/);
+  assert.match(agenda, /Initech.*Mark it as ghosted/);
+  assert.equal(ui.$$('#apps tr').length, 4, 'open filter hides the rejected one');
+});
+
+test('adding an application through the editor saves it', async () => {
+  const ui = await boot();
+  ui.click('#add');
+  assert.ok(ui.$('#editor').open || ui.$('#editor').hasAttribute('open'));
+  ui.setValue('#form [name=company]', 'Acme');
+  ui.setValue('#form [name=role]', 'Data Engineer');
+  ui.$('#form').dispatchEvent(new ui.window.Event('submit', { cancelable: true }));
+  const apps = ui.stored();
+  assert.equal(apps.length, 1);
+  assert.equal(apps[0].company, 'Acme');
+  assert.equal(apps[0].status, 'applied');
+  assert.match(ui.text('#apps'), /Data Engineer/);
+});
+
+test('ghost check preview updates live from the editor fields', async () => {
+  const ui = await boot();
+  ui.click('#add');
+  ui.setValue('#form [name=postedDaysAgo]', '65');
+  ui.setValue('#form [name=description]', 'Join our talent community for future opportunities.');
+  assert.match(ui.text('#ghost-live'), /^high risk/);
+  assert.ok(ui.$$('#ghost-reasons li').length >= 2);
+});
+
+test('following up removes the item from today and records the date', async () => {
+  const ui = await boot({
+    storage: { 'jobtrail.apps': [{ id: 'g', company: 'Globex', role: 'SRE', status: 'applied', appliedOn: daysAgo(9), followUps: [] }] },
+  });
+  ui.click('[data-followed="g"]');
+  assert.doesNotMatch(ui.text('#agenda'), /Globex/);
+  assert.equal(ui.stored()[0].followUps.length, 1);
+});
+
+test('changing status in the table records a response date', async () => {
+  const ui = await boot({
+    storage: { 'jobtrail.apps': [{ id: 'a', company: 'Acme', role: 'Dev', status: 'applied', appliedOn: daysAgo(3), followUps: [] }] },
+  });
+  ui.setValue('[data-row-status="a"]', 'screening', 'change');
+  const [a] = ui.stored();
+  assert.equal(a.status, 'screening');
+  assert.ok(a.respondedOn);
+});
+
+test('CSV export downloads every application', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  ui.click('#export');
+  const csv = await ui.lastDownload();
+  assert.equal(csv.trim().split('\n').length, 6);
+});
+
+test('user text is escaped when rendered', async () => {
+  const ui = await boot({
+    storage: { 'jobtrail.apps': [{ id: 'x', company: '<img src=x onerror=alert(1)>', role: 'Dev', status: 'applied', appliedOn: daysAgo(1), followUps: [] }] },
+  });
+  assert.equal(ui.$$('#apps img').length, 0);
+  assert.match(ui.$('#apps').innerHTML, /&lt;img/);
+});
