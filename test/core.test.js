@@ -150,3 +150,16 @@ test('ghostScore ages a posting from its postedOn date', () => {
   assert.equal(ghostScore(job, '2026-05-10').score, 15);
   assert.equal(ghostScore(job, '2026-06-10').score, 30);
 });
+
+test('JSON backup round trip keeps everything, including ghost data', async () => {
+  const { toBackup, fromBackup, mergeById } = await import('../src/io.js');
+  const apps = [{ id: 'a', company: 'Acme', role: 'Dev', status: 'applied', appliedOn: '2026-05-01', followUps: ['2026-05-09'], ghost: { postedOn: '2026-04-01', repostCount: 2 }, savedOn: '2026-05-01' }];
+  const back = fromBackup(toBackup(apps));
+  assert.deepEqual(back, apps);
+  assert.throws(() => fromBackup('{"hello":1}'), /jobtrail backup/);
+  assert.throws(() => fromBackup('nope'), /valid JSON/);
+  const merged = mergeById([{ id: 'a', company: 'Old' }, { id: 'b', company: 'B' }], back);
+  assert.equal(merged.added, 0);
+  assert.equal(merged.updated, 1);
+  assert.deepEqual(merged.apps.map((x) => x.company), ['Acme', 'B']);
+});

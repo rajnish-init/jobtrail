@@ -91,3 +91,12 @@ test('editor round-trips "posted N days ago" through a stored date', async () =>
   ui.click(ui.$('[data-edit]'));
   assert.equal(ui.$('#form [name=postedDaysAgo]').value, '20');
 });
+
+test('backup downloads JSON that can be restored', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  ui.click('#backup');
+  const json = JSON.parse(await ui.lastDownload());
+  assert.equal(json.app, 'jobtrail');
+  assert.equal(json.apps.length, 5);
+  assert.ok(json.apps.some((a) => a.ghost?.description));
+});

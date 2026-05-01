@@ -1,6 +1,6 @@
 import { ghostScore } from './ghost.js';
 import { STATUSES, CLOSED, agenda, stats } from './followup.js';
-import { toCsv, fromCsv } from './io.js';
+import { toCsv, fromCsv, toBackup, fromBackup, mergeById } from './io.js';
 import { esc, safeUrl } from './util.js';
 import { addDays, daysBetween } from './dates.js';
 import { createStore, uid } from './store.js';
@@ -201,22 +201,33 @@ document.addEventListener('change', (e) => {
 });
 
 // ---------- import / export ----------
-$('#export').addEventListener('click', () => {
-  const blob = new Blob([toCsv(store.apps)], { type: 'text/csv' });
+function download(text, name, type) {
+  const blob = new Blob([text], { type });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `jobtrail-${today()}.csv`;
+  a.download = name;
   a.click();
   URL.revokeObjectURL(a.href);
-});
+}
+
+$('#export').addEventListener('click', () => download(toCsv(store.apps), `jobtrail-${today()}.csv`, 'text/csv'));
+$('#backup').addEventListener('click', () => download(toBackup(store.apps), `jobtrail-backup-${today()}.json`, 'application/json'));
 
 $('#import').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
+  const plural = (n) => `${n} application${n === 1 ? '' : 's'}`;
   try {
-    const imported = fromCsv(await file.text(), uid);
-    store.addMany(imported);
-    alert(`Imported ${imported.length} application${imported.length === 1 ? '' : 's'}.`);
+    const text = await file.text();
+    if (/\.json$/i.test(file.name) || /^\s*[[{]/.test(text)) {
+      const { apps, added, updated } = mergeById(store.apps, fromBackup(text));
+      store.replaceAll(apps);
+      alert(`Restored ${plural(added)}${updated ? `, updated ${updated}` : ''}.`);
+    } else {
+      const imported = fromCsv(text, uid);
+      store.addMany(imported);
+      alert(`Imported ${plural(imported.length)}.`);
+    }
   } catch (err) {
     alert(err.message);
   }

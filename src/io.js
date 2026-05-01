@@ -1,5 +1,6 @@
 // Import/export so your data is never locked in.
 import { STATUSES } from './followup.js';
+import { migrate, SCHEMA_VERSION } from './migrate.js';
 
 // Words people (and other trackers) use for each stage.
 const STATUS_WORDS = [
@@ -113,4 +114,33 @@ function isoDate(s) {
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
   const d = new Date(s);
   return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+}
+
+/** Full-fidelity backup: everything jobtrail knows, including ghost checks and history. */
+export function toBackup(apps, now = new Date()) {
+  return JSON.stringify({ app: 'jobtrail', version: SCHEMA_VERSION, exportedAt: now.toISOString(), apps }, null, 2) + '\n';
+}
+
+export function fromBackup(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("That file isn't valid JSON.");
+  }
+  if (!Array.isArray(data) && data?.app !== 'jobtrail') throw new Error("That doesn't look like a jobtrail backup.");
+  return migrate(data).apps;
+}
+
+/** Merge restored apps into the current list: same id replaces, new ids are added. */
+export function mergeById(current, incoming) {
+  const byId = new Map(current.map((a) => [a.id, a]));
+  let added = 0;
+  let updated = 0;
+  for (const a of incoming) {
+    if (byId.has(a.id)) updated++;
+    else added++;
+    byId.set(a.id, a);
+  }
+  return { apps: [...byId.values()], added, updated };
 }
