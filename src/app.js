@@ -1,10 +1,10 @@
 import { ghostScore } from './ghost.js';
 import { STATUSES, CLOSED, agenda, stats } from './followup.js';
 import { toCsv, fromCsv } from './io.js';
+import { esc, safeUrl } from './util.js';
 
 const KEY = 'jobtrail.apps';
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const today = () => new Date().toISOString().slice(0, 10);
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -87,7 +87,8 @@ function renderTable() {
   $('#apps').innerHTML = rows
     .map((a) => {
       const g = ghostOf(a);
-      const title = a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.role)}</a>` : esc(a.role);
+      const href = safeUrl(a.url);
+      const title = href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(a.role)}</a>` : esc(a.role);
       return `<tr>
         <td>${title}<div class="co">${esc(a.company)}${a.source ? ' · ' + esc(a.source) : ''}</div></td>
         <td><select data-row-status="${a.id}" aria-label="Status">${STATUSES.map((s) => `<option ${s === a.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>

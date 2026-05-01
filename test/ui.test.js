@@ -67,3 +67,15 @@ test('user text is escaped when rendered', async () => {
   assert.equal(ui.$$('#apps img').length, 0);
   assert.match(ui.$('#apps').innerHTML, /&lt;img/);
 });
+
+test('javascript: links from imported data are not rendered as links', async () => {
+  const ui = await boot({
+    storage: { 'jobtrail.apps': [
+      { id: 'x', company: 'Evil', role: 'Bad link', url: 'javascript:alert(document.cookie)', status: 'applied', appliedOn: daysAgo(1), followUps: [] },
+      { id: 'y', company: 'Good', role: 'Good link', url: 'boards.greenhouse.io/good/jobs/1', status: 'applied', appliedOn: daysAgo(1), followUps: [] },
+    ] },
+  });
+  const links = ui.$$('#apps a');
+  assert.equal(links.length, 1);
+  assert.equal(links[0].getAttribute('href'), 'https://boards.greenhouse.io/good/jobs/1');
+});
