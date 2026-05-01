@@ -20,8 +20,17 @@ function safeStorage() {
 
 const store = createStore({ storage: safeStorage() });
 store.load();
+let storageWarned = false;
 store.subscribe((change) => {
-  if (change.type !== 'error') render();
+  if (change.type !== 'error') return render();
+  // Persisting failed (private mode, storage blocked or full). Say so once, and offer a backup.
+  if (storageWarned) return;
+  storageWarned = true;
+  toast("Couldn't save to this browser's storage. Changes will be lost when you close the tab.", {
+    tone: 'error',
+    timeout: 0,
+    action: { label: 'Download backup', run: () => $('#backup').click() },
+  });
 });
 const today = () => store.today();
 let editing = null;

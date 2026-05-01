@@ -140,3 +140,19 @@ test('delete is immediate and can be undone from the toast', async () => {
   assert.deepEqual(ui.stored().map((a) => a.company), before);
 });
 
+test('storage failures are reported once with a backup action', async () => {
+  const ui = await boot();
+  ui.window.Storage.prototype.setItem = () => { throw new Error('QuotaExceededError'); };
+  ui.click('#add');
+  ui.setValue('#form [name=company]', 'Acme');
+  ui.setValue('#form [name=role]', 'Dev');
+  ui.$('#form').dispatchEvent(new ui.window.Event('submit', { cancelable: true }));
+  ui.click('#add');
+  ui.setValue('#form [name=company]', 'Globex');
+  ui.setValue('#form [name=role]', 'QA');
+  ui.$('#form').dispatchEvent(new ui.window.Event('submit', { cancelable: true }));
+  const errs = ui.$$('#toasts .toast.error');
+  assert.equal(errs.length, 1);
+  assert.match(errs[0].textContent, /Couldn't save/);
+  assert.match(ui.text('#apps'), /Globex/, 'keeps working in memory');
+});
