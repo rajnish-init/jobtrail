@@ -1,0 +1,65 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createStore } from '../src/store.js';
+
+export function memoryStorage(init = {}) {
+  const m = new Map(Object.entries(init));
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k),
+    dump: (k) => JSON.parse(m.get(k)),
+  };
+}
+
+const clock = () => new Date(2026, 5, 3, 10, 0); // 3 June 2026, local
+
+test('add fills in defaults and persists', () => {
+  const storage = memoryStorage();
+  const s = createStore({ storage, clock });
+  const a = s.add({ company: 'Acme', role: 'Dev' });
+  assert.equal(a.status, 'applied');
+  assert.equal(a.appliedOn, '2026-06-03');
+  assert.deepEqual(a.followUps, []);
+  assert.equal(storage.dump('jobtrail.apps')[0].company, 'Acme');
+});
+
+test('load survives corrupt or missing data', () => {
+  assert.deepEqual(createStore({ storage: memoryStorage({ 'jobtrail.apps': '{nope' }) }).load(), []);
+  assert.deepEqual(createStore({ storage: memoryStorage({ 'jobtrail.apps': '{"a":1}' }) }).load(), []);
+  assert.deepEqual(createStore({}).load(), []);
+});
+
+test('status changes set respondedOn once, and notify subscribers', () => {
+  const s = createStore({ storage: memoryStorage(), clock });
+  const a = s.add({ company: 'A', role: 'R', appliedOn: '2026-05-01' });
+  const seen = [];
+  s.subscribe((c) => seen.push(c.type));
+  s.setStatus(a.id, 'screening');
+  assert.equal(a.respondedOn, '2026-06-03');
+  a.respondedOn = '2026-05-20';
+  s.setStatus(a.id, 'interviewing');
+  assert.equal(a.respondedOn, '2026-05-20');
+  assert.deepEqual(seen, ['status', 'status']);
+});
+
+test('remove + restore puts an application back where it was', () => {
+  const s = createStore({ storage: memoryStorage(), clock });
+  const [x, y, z] = ['x', 'y', 'z'].map((c) => s.add({ company: c, role: 'r' }));
+  const gone = s.remove(y.id);
+  assert.deepEqual(s.apps.map((a) => a.company), ['x', 'z']);
+  s.restore(gone, 1);
+  assert.deepEqual(s.apps.map((a) => a.company), ['x', 'y', 'z']);
+  assert.equal(s.remove('missing'), null);
+  void x, z;
+});
+
+test('a failing storage emits an error but keeps working in memory', () => {
+  const storage = { getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); } };
+  const s = createStore({ storage, clock });
+  const errors = [];
+  s.subscribe((c) => c.type === 'error' && errors.push(c.error.message));
+  s.add({ company: 'A', role: 'R' });
+  assert.equal(s.apps.length, 1);
+  assert.deepEqual(errors, ['QuotaExceededError']);
+});

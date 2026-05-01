@@ -1,0 +1,120 @@
+// Application state, persistence and the actions that change it.
+// No DOM access: the UI subscribes to changes and re-renders.
+import { todayISO } from './dates.js';
+
+export const KEY = 'jobtrail.apps';
+const RESPONDED = ['screening', 'interviewing', 'offer', 'rejected'];
+
+export const uid = () =>
+  globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+/**
+ * storage: a Storage-like object ({ getItem, setItem }), may be missing or throw
+ * clock: () => Date, injectable for tests
+ */
+export function createStore({ storage, clock = () => new Date(), key = KEY } = {}) {
+  let apps = [];
+  const listeners = new Set();
+  const today = () => todayISO(clock());
+
+  function load() {
+    try {
+      const raw = storage?.getItem(key);
+      apps = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(apps)) apps = [];
+    } catch {
+      apps = [];
+    }
+    return apps;
+  }
+
+  function persist() {
+    try {
+      storage?.setItem(key, JSON.stringify(apps));
+      return true;
+    } catch (err) {
+      emit({ type: 'error', error: err });
+      return false;
+    }
+  }
+
+  function emit(change) {
+    for (const fn of listeners) fn(change);
+  }
+
+  function commit(change) {
+    persist();
+    emit(change);
+  }
+
+  const find = (id) => apps.find((a) => a.id === id);
+
+  function applyStatus(app, status) {
+    if (status === app.status) return;
+    if (!app.respondedOn && RESPONDED.includes(status)) app.respondedOn = today();
+    if (status === 'applied' && !app.appliedOn) app.appliedOn = today();
+    app.status = status;
+  }
+
+  return {
+    load,
+    get apps() {
+      return apps;
+    },
+    find,
+    today,
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    add(data) {
+      const app = { id: uid(), followUps: [], savedOn: today(), status: 'applied', ...data };
+      if (app.status === 'applied' && !app.appliedOn) app.appliedOn = today();
+      apps.push(app);
+      commit({ type: 'add', id: app.id });
+      return app;
+    },
+    update(id, patch) {
+      const app = find(id);
+      if (!app) return null;
+      const { status, ...rest } = patch;
+      Object.assign(app, rest);
+      if (status) applyStatus(app, status);
+      commit({ type: 'update', id });
+      return app;
+    },
+    setStatus(id, status) {
+      const app = find(id);
+      if (!app) return null;
+      applyStatus(app, status);
+      commit({ type: 'status', id, status });
+      return app;
+    },
+    followUp(id) {
+      const app = find(id);
+      if (!app) return null;
+      app.followUps = [...(app.followUps || []), today()];
+      commit({ type: 'follow-up', id });
+      return app;
+    },
+    remove(id) {
+      const i = apps.findIndex((a) => a.id === id);
+      if (i < 0) return null;
+      const [removed] = apps.splice(i, 1);
+      commit({ type: 'remove', id, removed, index: i });
+      return removed;
+    },
+    restore(app, index = apps.length) {
+      apps.splice(Math.min(index, apps.length), 0, app);
+      commit({ type: 'add', id: app.id });
+    },
+    addMany(list) {
+      apps.push(...list);
+      commit({ type: 'import', count: list.length });
+    },
+    replaceAll(list) {
+      apps = [...list];
+      commit({ type: 'replace' });
+    },
+  };
+}

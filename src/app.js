@@ -2,33 +2,28 @@ import { ghostScore } from './ghost.js';
 import { STATUSES, CLOSED, agenda, stats } from './followup.js';
 import { toCsv, fromCsv } from './io.js';
 import { esc, safeUrl } from './util.js';
-import { todayISO, addDays } from './dates.js';
+import { addDays } from './dates.js';
+import { createStore, uid } from './store.js';
 
-const KEY = 'jobtrail.apps';
 const $ = (s) => document.querySelector(s);
-const today = () => todayISO();
-const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
 const pct = (x) => `${Math.round(x * 100)}%`;
 const fmt = (d) => (d ? new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '—');
 
-function load() {
+function safeStorage() {
   try {
-    return JSON.parse(localStorage.getItem(KEY)) || [];
+    return window.localStorage;
   } catch {
-    return [];
+    return null; // blocked by browser settings
   }
 }
-let apps = load();
-let editing = null;
 
-function save() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(apps));
-  } catch {
-    /* storage unavailable: keep working in memory */
-  }
-  render();
-}
+const store = createStore({ storage: safeStorage() });
+store.load();
+store.subscribe((change) => {
+  if (change.type !== 'error') render();
+});
+const today = () => store.today();
+let editing = null;
 
 const ghostOf = (a) => ghostScore({ ...a.ghost, description: a.ghost?.description });
 
@@ -39,7 +34,7 @@ function render() {
 }
 
 function renderStats() {
-  const s = stats(apps);
+  const s = stats(store.apps);
   const cells = [
     [s.sent, 'applications sent'],
     [s.thisWeek, 'in the last 7 days'],
@@ -52,9 +47,9 @@ function renderStats() {
 }
 
 function renderAgenda() {
-  const items = agenda(apps);
+  const items = agenda(store.apps);
   if (!items.length) {
-    $('#agenda').innerHTML = `<li class="empty">${apps.length ? 'Nothing needs you today.' : 'Add your first application to get started.'}</li>`;
+    $('#agenda').innerHTML = `<li class="empty">${store.apps.length ? 'Nothing needs you today.' : 'Add your first application to get started.'}</li>`;
     return;
   }
   $('#agenda').innerHTML = items
@@ -78,7 +73,7 @@ function renderAgenda() {
 
 function renderTable() {
   const f = $('#filter').value;
-  const rows = apps
+  const rows = store.apps
     .filter((a) => f === 'all' || (f === 'closed') === CLOSED.has(a.status))
     .sort((a, b) => (b.appliedOn || b.savedOn || '').localeCompare(a.appliedOn || a.savedOn || ''));
   if (!rows.length) {
@@ -164,16 +159,9 @@ form.addEventListener('submit', (e) => {
   const data = {};
   for (const k of ['company', 'role', 'url', 'source', 'status', 'appliedOn', 'lastContactOn', 'contactName', 'notes']) data[k] = el[k].value.trim();
   data.ghost = ghostFromForm();
-  if (editing) {
-    const a = apps.find((x) => x.id === editing);
-    const { status, ...rest } = data;
-    Object.assign(a, rest);
-    if (status !== a.status) setStatus(a, status);
-  } else {
-    apps.push({ id: uid(), followUps: [], savedOn: today(), ...data });
-  }
   closeEditor();
-  save();
+  if (editing) store.update(editing, data);
+  else store.add(data);
 });
 
 $('#cancel').addEventListener('click', closeEditor);
@@ -181,32 +169,19 @@ $('#add').addEventListener('click', () => openEditor(null));
 $('#filter').addEventListener('change', renderTable);
 
 // ---------- row + agenda actions ----------
-function setStatus(app, status) {
-  if (!app.respondedOn && ['screening', 'interviewing', 'offer', 'rejected'].includes(status)) app.respondedOn = today();
-  if (status === 'applied' && !app.appliedOn) app.appliedOn = today();
-  app.status = status;
-}
-
 document.addEventListener('click', async (e) => {
   const t = e.target;
-  const find = (id) => apps.find((a) => a.id === id);
-  if (t.dataset.edit) openEditor(find(t.dataset.edit));
+  if (t.dataset.edit) openEditor(store.find(t.dataset.edit));
   else if (t.dataset.del) {
-    const a = find(t.dataset.del);
-    if (confirm(`Delete ${a.role} at ${a.company}?`)) {
-      apps = apps.filter((x) => x !== a);
-      save();
-    }
+    const a = store.find(t.dataset.del);
+    if (confirm(`Delete ${a.role} at ${a.company}?`)) store.remove(a.id);
   } else if (t.dataset.followed) {
-    const a = find(t.dataset.followed);
-    a.followUps = [...(a.followUps || []), today()];
-    save();
+    store.followUp(t.dataset.followed);
   } else if (t.dataset.status) {
     const [id, status] = t.dataset.status.split(':');
-    setStatus(find(id), status);
-    save();
+    store.setStatus(id, status);
   } else if (t.dataset.copy) {
-    const item = agenda(apps).find((x) => x.app.id === t.dataset.copy);
+    const item = agenda(store.apps).find((x) => x.app.id === t.dataset.copy);
     const tpl = item?.action.template;
     if (!tpl) return;
     try {
@@ -221,13 +196,12 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('change', (e) => {
   const id = e.target.dataset.rowStatus;
   if (!id) return;
-  setStatus(apps.find((a) => a.id === id), e.target.value);
-  save();
+  store.setStatus(id, e.target.value);
 });
 
 // ---------- import / export ----------
 $('#export').addEventListener('click', () => {
-  const blob = new Blob([toCsv(apps)], { type: 'text/csv' });
+  const blob = new Blob([toCsv(store.apps)], { type: 'text/csv' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `jobtrail-${today()}.csv`;
@@ -240,8 +214,7 @@ $('#import').addEventListener('change', async (e) => {
   if (!file) return;
   try {
     const imported = fromCsv(await file.text(), uid);
-    apps = [...apps, ...imported];
-    save();
+    store.addMany(imported);
     alert(`Imported ${imported.length} application${imported.length === 1 ? '' : 's'}.`);
   } catch (err) {
     alert(err.message);
@@ -250,16 +223,15 @@ $('#import').addEventListener('change', async (e) => {
 });
 
 // ---------- demo data ----------
-if (new URLSearchParams(location.search).has('demo') && !apps.length) {
+if (new URLSearchParams(location.search).has('demo') && !store.apps.length) {
   const ago = (n) => addDays(today(), -n);
-  apps = [
+  store.replaceAll([
     { id: uid(), company: 'Northwind', role: 'Backend Engineer', status: 'interviewing', source: 'Referral', appliedOn: ago(21), respondedOn: ago(16), lastContactOn: ago(6), contactName: 'Priya Shah', followUps: [], ghost: { postedDaysAgo: 3, salaryListed: true, hiringManagerNamed: true } },
     { id: uid(), company: 'Globex', role: 'Platform Engineer', status: 'applied', source: 'LinkedIn', appliedOn: ago(9), followUps: [], ghost: { postedDaysAgo: 12, salaryListed: true } },
     { id: uid(), company: 'Initech', role: 'Software Engineer II', status: 'applied', source: 'LinkedIn', appliedOn: ago(40), followUps: [ago(31), ago(18)], ghost: { postedDaysAgo: 70, repostCount: 3, salaryListed: false, applicants: 900, description: 'Join our talent community! We are always hiring passionate rockstar engineers for a fast-paced environment.' } },
     { id: uid(), company: 'Umbrella', role: 'Full Stack Developer', status: 'rejected', source: 'Company site', appliedOn: ago(30), respondedOn: ago(23), followUps: [] },
     { id: uid(), company: 'Hooli', role: 'SRE', status: 'saved', savedOn: ago(8), followUps: [], ghost: { postedDaysAgo: 45, salaryListed: false, recentLayoffs: true } },
-  ];
-  save();
+  ]);
 }
 
 render();
