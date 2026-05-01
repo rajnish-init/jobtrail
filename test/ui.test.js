@@ -128,3 +128,15 @@ test('a bad import file shows an error toast instead of an alert', async () => {
   assert.equal(ui.alerts.length, 0);
   assert.equal(ui.$('#toasts').getAttribute('aria-live'), 'polite');
 });
+
+test('delete is immediate and can be undone from the toast', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  const before = ui.stored().map((a) => a.company);
+  const row = ui.$$('#apps tr').find((r) => r.textContent.includes('Globex'));
+  ui.click(row.querySelector('[data-del]'));
+  assert.ok(!ui.stored().some((a) => a.company === 'Globex'));
+  assert.match(ui.toasts().at(-1), /Deleted Platform Engineer at Globex/);
+  ui.click(ui.$$('#toasts button').find((b) => b.textContent === 'Undo'));
+  assert.deepEqual(ui.stored().map((a) => a.company), before);
+});
+

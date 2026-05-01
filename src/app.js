@@ -175,8 +175,9 @@ document.addEventListener('click', async (e) => {
   const t = e.target;
   if (t.dataset.edit) openEditor(store.find(t.dataset.edit));
   else if (t.dataset.del) {
-    const a = store.find(t.dataset.del);
-    if (confirm(`Delete ${a.role} at ${a.company}?`)) store.remove(a.id);
+    const i = store.apps.findIndex((a) => a.id === t.dataset.del);
+    const removed = store.remove(t.dataset.del);
+    if (removed) toast(`Deleted ${removed.role} at ${removed.company}`, { action: { label: 'Undo', run: () => store.restore(removed, i) } });
   } else if (t.dataset.followed) {
     store.followUp(t.dataset.followed);
   } else if (t.dataset.status) {
