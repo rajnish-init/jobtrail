@@ -1,6 +1,7 @@
 // Application state, persistence and the actions that change it.
 // No DOM access: the UI subscribes to changes and re-renders.
 import { todayISO } from './dates.js';
+import { migrate, SCHEMA_VERSION } from './migrate.js';
 
 export const KEY = 'jobtrail.apps';
 const RESPONDED = ['screening', 'interviewing', 'offer', 'rejected'];
@@ -14,14 +15,17 @@ export const uid = () =>
  */
 export function createStore({ storage, clock = () => new Date(), key = KEY } = {}) {
   let apps = [];
+  let extra = {}; // other envelope fields (e.g. settings), preserved on save
   const listeners = new Set();
   const today = () => todayISO(clock());
 
   function load() {
     try {
       const raw = storage?.getItem(key);
-      apps = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(apps)) apps = [];
+      const { apps: list, version, ...rest } = migrate(raw ? JSON.parse(raw) : []);
+      apps = list;
+      extra = rest;
+      void version;
     } catch {
       apps = [];
     }
@@ -30,7 +34,7 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
 
   function persist() {
     try {
-      storage?.setItem(key, JSON.stringify(apps));
+      storage?.setItem(key, JSON.stringify({ ...extra, version: SCHEMA_VERSION, apps }));
       return true;
     } catch (err) {
       emit({ type: 'error', error: err });

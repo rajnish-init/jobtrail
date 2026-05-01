@@ -21,7 +21,8 @@ test('add fills in defaults and persists', () => {
   assert.equal(a.status, 'applied');
   assert.equal(a.appliedOn, '2026-06-03');
   assert.deepEqual(a.followUps, []);
-  assert.equal(storage.dump('jobtrail.apps')[0].company, 'Acme');
+  assert.equal(storage.dump('jobtrail.apps').apps[0].company, 'Acme');
+  assert.equal(storage.dump('jobtrail.apps').version, 2);
 });
 
 test('load survives corrupt or missing data', () => {
