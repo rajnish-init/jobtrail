@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/store.js';
+import { SCHEMA_VERSION } from '../src/migrate.js';
 
 export function memoryStorage(init = {}) {
   const m = new Map(Object.entries(init));
@@ -22,7 +23,7 @@ test('add fills in defaults and persists', () => {
   assert.equal(a.appliedOn, '2026-06-03');
   assert.deepEqual(a.followUps, []);
   assert.equal(storage.dump('jobtrail.apps').apps[0].company, 'Acme');
-  assert.equal(storage.dump('jobtrail.apps').version, 2);
+  assert.equal(storage.dump('jobtrail.apps').version, SCHEMA_VERSION);
 });
 
 test('load survives corrupt or missing data', () => {

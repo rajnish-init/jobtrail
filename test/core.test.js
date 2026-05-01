@@ -143,3 +143,10 @@ test('fromCsv never produces an unknown status', () => {
   const apps = fromCsv('Company,Role,Status,Date Applied\nA,Dev,Interview,2026-04-01\nB,Dev,???,2026-04-01\nC,Dev,???,\n');
   assert.deepEqual(apps.map((a) => a.status), ['interviewing', 'applied', 'saved']);
 });
+
+test('ghostScore ages a posting from its postedOn date', () => {
+  const job = { postedOn: '2026-04-01', salaryListed: true, description: LONG };
+  assert.equal(ghostScore(job, '2026-04-20').score, 0);
+  assert.equal(ghostScore(job, '2026-05-10').score, 15);
+  assert.equal(ghostScore(job, '2026-06-10').score, 30);
+});

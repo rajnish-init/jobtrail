@@ -1,5 +1,6 @@
 // Ghost job risk: signals that a posting isn't really being hired for.
 // Each signal has a weight. The score is capped at 100 and always comes with the reasons.
+import { daysBetween, todayISO } from './dates.js';
 
 const EVERGREEN = [
   /talent (pool|community|pipeline|network)/i,
@@ -16,17 +17,17 @@ const VAGUE = [/fast[- ]paced/i, /rock ?star/i, /ninja/i, /wear (many|multiple) 
 
 /**
  * job: {
- *   postedDaysAgo?, reposted? (bool), repostCount?, salaryListed? (bool),
+ *   postedOn? ('YYYY-MM-DD', preferred: the age keeps counting) or postedDaysAgo?, reposted? (bool), repostCount?, salaryListed? (bool),
  *   applicants?, recentLayoffs? (bool), description?, hiringManagerNamed? (bool),
  *   companyCareersPage? ('listed'|'missing'|'unknown')
  * }
  * returns { score 0-100, level 'low'|'medium'|'high', reasons: [{ text, weight }] }
  */
-export function ghostScore(job) {
+export function ghostScore(job, today = todayISO()) {
   const reasons = [];
   const add = (weight, text) => reasons.push({ weight, text });
 
-  const age = num(job.postedDaysAgo);
+  const age = job.postedOn ? Math.max(0, daysBetween(job.postedOn, today)) : num(job.postedDaysAgo);
   if (age != null) {
     if (age > 60) add(30, `Posted ${age} days ago. Most real roles fill or close within 30–45 days.`);
     else if (age > 30) add(15, `Posted ${age} days ago, which is older than usual.`);

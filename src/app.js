@@ -2,7 +2,7 @@ import { ghostScore } from './ghost.js';
 import { STATUSES, CLOSED, agenda, stats } from './followup.js';
 import { toCsv, fromCsv } from './io.js';
 import { esc, safeUrl } from './util.js';
-import { addDays } from './dates.js';
+import { addDays, daysBetween } from './dates.js';
 import { createStore, uid } from './store.js';
 
 const $ = (s) => document.querySelector(s);
@@ -25,7 +25,7 @@ store.subscribe((change) => {
 const today = () => store.today();
 let editing = null;
 
-const ghostOf = (a) => ghostScore({ ...a.ghost, description: a.ghost?.description });
+const ghostOf = (a) => ghostScore(a.ghost || {}, today());
 
 function render() {
   renderStats();
@@ -109,7 +109,8 @@ function openEditor(app) {
     form.elements[k].value = a[k] || '';
   }
   const g = a.ghost || {};
-  for (const k of ['postedDaysAgo', 'repostCount', 'applicants', 'description']) form.elements[k].value = g[k] ?? '';
+  for (const k of ['repostCount', 'applicants', 'description']) form.elements[k].value = g[k] ?? '';
+  form.elements.postedDaysAgo.value = g.postedOn ? Math.max(0, daysBetween(g.postedOn, today())) : '';
   form.elements.salaryListed.value = g.salaryListed === true ? 'yes' : g.salaryListed === false ? 'no' : '';
   form.elements.companyCareersPage.value = g.companyCareersPage || 'unknown';
   form.elements.recentLayoffs.checked = !!g.recentLayoffs;
@@ -130,7 +131,7 @@ function ghostFromForm() {
   const e = form.elements;
   const n = (v) => (v === '' ? null : Number(v));
   return {
-    postedDaysAgo: n(e.postedDaysAgo.value),
+    postedOn: e.postedDaysAgo.value === '' ? undefined : addDays(today(), -Math.max(0, Number(e.postedDaysAgo.value))),
     repostCount: n(e.repostCount.value),
     applicants: n(e.applicants.value),
     salaryListed: e.salaryListed.value === '' ? undefined : e.salaryListed.value === 'yes',
@@ -142,7 +143,7 @@ function ghostFromForm() {
 }
 
 function updateGhostPreview() {
-  const g = ghostScore(ghostFromForm());
+  const g = ghostScore(ghostFromForm(), today());
   const pill = $('#ghost-live');
   pill.className = `pill ${g.level}`;
   pill.textContent = `${g.level} risk · ${g.score}`;
@@ -226,11 +227,11 @@ $('#import').addEventListener('change', async (e) => {
 if (new URLSearchParams(location.search).has('demo') && !store.apps.length) {
   const ago = (n) => addDays(today(), -n);
   store.replaceAll([
-    { id: uid(), company: 'Northwind', role: 'Backend Engineer', status: 'interviewing', source: 'Referral', appliedOn: ago(21), respondedOn: ago(16), lastContactOn: ago(6), contactName: 'Priya Shah', followUps: [], ghost: { postedDaysAgo: 3, salaryListed: true, hiringManagerNamed: true } },
-    { id: uid(), company: 'Globex', role: 'Platform Engineer', status: 'applied', source: 'LinkedIn', appliedOn: ago(9), followUps: [], ghost: { postedDaysAgo: 12, salaryListed: true } },
-    { id: uid(), company: 'Initech', role: 'Software Engineer II', status: 'applied', source: 'LinkedIn', appliedOn: ago(40), followUps: [ago(31), ago(18)], ghost: { postedDaysAgo: 70, repostCount: 3, salaryListed: false, applicants: 900, description: 'Join our talent community! We are always hiring passionate rockstar engineers for a fast-paced environment.' } },
+    { id: uid(), company: 'Northwind', role: 'Backend Engineer', status: 'interviewing', source: 'Referral', appliedOn: ago(21), respondedOn: ago(16), lastContactOn: ago(6), contactName: 'Priya Shah', followUps: [], ghost: { postedOn: ago(3), salaryListed: true, hiringManagerNamed: true } },
+    { id: uid(), company: 'Globex', role: 'Platform Engineer', status: 'applied', source: 'LinkedIn', appliedOn: ago(9), followUps: [], ghost: { postedOn: ago(12), salaryListed: true } },
+    { id: uid(), company: 'Initech', role: 'Software Engineer II', status: 'applied', source: 'LinkedIn', appliedOn: ago(40), followUps: [ago(31), ago(18)], ghost: { postedOn: ago(70), repostCount: 3, salaryListed: false, applicants: 900, description: 'Join our talent community! We are always hiring passionate rockstar engineers for a fast-paced environment.' } },
     { id: uid(), company: 'Umbrella', role: 'Full Stack Developer', status: 'rejected', source: 'Company site', appliedOn: ago(30), respondedOn: ago(23), followUps: [] },
-    { id: uid(), company: 'Hooli', role: 'SRE', status: 'saved', savedOn: ago(8), followUps: [], ghost: { postedDaysAgo: 45, salaryListed: false, recentLayoffs: true } },
+    { id: uid(), company: 'Hooli', role: 'SRE', status: 'saved', savedOn: ago(8), followUps: [], ghost: { postedOn: ago(45), salaryListed: false, recentLayoffs: true } },
   ]);
 }
 

@@ -30,3 +30,14 @@ test('data from a newer version is not discarded', () => {
   assert.equal(out.apps[0].future, true);
   assert.deepEqual(out.settings, { x: 1 });
 });
+
+test('v2 postedDaysAgo becomes a postedOn date anchored on when it was entered', () => {
+  const out = migrate({ version: 2, apps: [
+    { id: 'a', company: 'A', role: 'R', status: 'applied', savedOn: '2026-05-01', followUps: [], ghost: { postedDaysAgo: 10, salaryListed: false } },
+    { id: 'b', company: 'B', role: 'R', status: 'applied', followUps: [], ghost: { postedDaysAgo: '3' } },
+    { id: 'c', company: 'C', role: 'R', status: 'applied', followUps: [] },
+  ] }, '2026-06-05');
+  assert.deepEqual(out.apps[0].ghost, { salaryListed: false, postedOn: '2026-04-21' });
+  assert.deepEqual(out.apps[1].ghost, { postedOn: '2026-06-02' });
+  assert.equal(out.apps[2].ghost, undefined);
+});

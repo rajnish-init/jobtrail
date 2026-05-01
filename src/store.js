@@ -22,7 +22,7 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
   function load() {
     try {
       const raw = storage?.getItem(key);
-      const { apps: list, version, ...rest } = migrate(raw ? JSON.parse(raw) : []);
+      const { apps: list, version, ...rest } = migrate(raw ? JSON.parse(raw) : [], today());
       apps = list;
       extra = rest;
       void version;

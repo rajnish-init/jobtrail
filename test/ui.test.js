@@ -79,3 +79,15 @@ test('javascript: links from imported data are not rendered as links', async () 
   assert.equal(links.length, 1);
   assert.equal(links[0].getAttribute('href'), 'https://boards.greenhouse.io/good/jobs/1');
 });
+
+test('editor round-trips "posted N days ago" through a stored date', async () => {
+  const ui = await boot();
+  ui.click('#add');
+  ui.setValue('#form [name=company]', 'Acme');
+  ui.setValue('#form [name=role]', 'Dev');
+  ui.setValue('#form [name=postedDaysAgo]', '20');
+  ui.$('#form').dispatchEvent(new ui.window.Event('submit', { cancelable: true }));
+  assert.equal(ui.stored()[0].ghost.postedOn, daysAgo(20));
+  ui.click(ui.$('[data-edit]'));
+  assert.equal(ui.$('#form [name=postedDaysAgo]').value, '20');
+});
