@@ -4,6 +4,7 @@ import { toCsv, fromCsv, toBackup, fromBackup, mergeById, withoutDuplicates } fr
 import { esc, safeUrl } from './util.js';
 import { addDays, daysBetween } from './dates.js';
 import { createStore, uid } from './store.js';
+import { toast } from './toast.js';
 
 const $ = (s) => document.querySelector(s);
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -222,14 +223,14 @@ $('#import').addEventListener('change', async (e) => {
     if (/\.json$/i.test(file.name) || /^\s*[[{]/.test(text)) {
       const { apps, added, updated } = mergeById(store.apps, fromBackup(text));
       store.replaceAll(apps);
-      alert(`Restored ${plural(added)}${updated ? `, updated ${updated}` : ''}.`);
+      toast(`Restored ${plural(added)}${updated ? `, updated ${updated}` : ''}.`);
     } else {
       const { fresh, skipped } = withoutDuplicates(store.apps, fromCsv(text, uid));
       if (fresh.length) store.addMany(fresh);
-      alert(`Imported ${plural(fresh.length)}${skipped ? ` (skipped ${skipped} already in your list)` : ''}.`);
+      toast(`Imported ${plural(fresh.length)}${skipped ? ` (skipped ${skipped} already in your list)` : ''}.`);
     }
   } catch (err) {
-    alert(err.message);
+    toast(err.message, { tone: 'error' });
   }
   e.target.value = '';
 });

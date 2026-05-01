@@ -61,7 +61,8 @@ export async function boot(opts = {}) {
     input.dispatchEvent(new w.Event('change', { bubbles: true }));
     await new Promise((r) => setTimeout(r, 0));
   };
-  return { window: w, document: w.document, $, $$, text, click, setValue, downloads, lastDownload, alerts, stored, chooseFile };
+  const toasts = () => $$('#toasts .toast span').map((e) => e.textContent);
+  return { window: w, document: w.document, $, $$, text, click, setValue, downloads, lastDownload, alerts, stored, chooseFile, toasts };
 }
 
 export const daysAgo = (n) => {

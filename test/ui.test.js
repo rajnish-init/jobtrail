@@ -106,10 +106,10 @@ test('importing the same CSV twice does not duplicate applications', async () =>
   const csv = 'Company,Role,Status,Date Applied\nAcme,Dev,Interview,2026-05-01\nGlobex,QA,Applied,2026-05-02\nacme,DEV,Applied,2026-05-01\n';
   await ui.chooseFile('#import', 'jobs.csv', csv);
   assert.equal(ui.stored().length, 2);
-  assert.match(ui.alerts.at(-1), /Imported 2 applications \(skipped 1/);
+  assert.match(ui.toasts().at(-1), /Imported 2 applications \(skipped 1/);
   await ui.chooseFile('#import', 'jobs.csv', csv);
   assert.equal(ui.stored().length, 2);
-  assert.match(ui.alerts.at(-1), /Imported 0 applications \(skipped 3/);
+  assert.match(ui.toasts().at(-1), /Imported 0 applications \(skipped 3/);
 });
 
 test('restoring a backup merges by id', async () => {
@@ -117,5 +117,14 @@ test('restoring a backup merges by id', async () => {
   const backup = JSON.stringify({ app: 'jobtrail', version: 3, apps: [{ id: 'a', company: 'New', role: 'Dev', status: 'offer', followUps: [] }, { id: 'b', company: 'B', role: 'QA', status: 'saved', followUps: [] }] });
   await ui.chooseFile('#import', 'backup.json', backup);
   assert.deepEqual(ui.stored().map((a) => a.company), ['New', 'B']);
-  assert.match(ui.alerts.at(-1), /Restored 1 application, updated 1/);
+  assert.match(ui.toasts().at(-1), /Restored 1 application, updated 1/);
+});
+
+test('a bad import file shows an error toast instead of an alert', async () => {
+  const ui = await boot();
+  await ui.chooseFile('#import', 'x.csv', 'Name,Date\nx,y\n');
+  assert.match(ui.toasts().at(-1), /Company/);
+  assert.ok(ui.$('#toasts .toast.error'));
+  assert.equal(ui.alerts.length, 0);
+  assert.equal(ui.$('#toasts').getAttribute('aria-live'), 'polite');
 });
