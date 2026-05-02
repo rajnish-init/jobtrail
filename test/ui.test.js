@@ -248,3 +248,16 @@ test('calendar button appears for upcoming interviews and downloads an .ics', as
   const empty = await boot();
   assert.ok(empty.$('#ics').hidden);
 });
+
+test('editor shows date fields that fit the status', async () => {
+  const ui = await boot();
+  ui.click('#add');
+  const visible = () => ui.$$('#form [data-for]').filter((l) => !l.hidden).map((l) => l.querySelector('input').name);
+  assert.deepEqual(visible(), ['appliedOn', 'lastContactOn']);
+  ui.setValue('#form [name=status]', 'saved', 'change');
+  assert.deepEqual(visible(), ['applyBy']);
+  ui.setValue('#form [name=status]', 'interviewing', 'change');
+  assert.deepEqual(visible(), ['appliedOn', 'lastContactOn', 'nextInterview', 'interviewNote']);
+  ui.setValue('#form [name=status]', 'offer', 'change');
+  assert.deepEqual(visible(), ['appliedOn', 'offerDeadline']);
+});

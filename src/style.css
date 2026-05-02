@@ -101,3 +101,6 @@ th[data-sort] button { all: unset; cursor: pointer; display: inline-flex; gap: 4
 th[data-sort] button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 th[aria-sort="ascending"] button::after { content: "▲"; font-size: 0.7em; }
 th[aria-sort="descending"] button::after { content: "▼"; font-size: 0.7em; }
+
+fieldset.plain { border: 0; padding: 0; margin: 0; }
+fieldset.plain legend { padding: 0 0 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }

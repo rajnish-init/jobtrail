@@ -171,11 +171,19 @@ function openEditor(app) {
   form.elements.recentLayoffs.checked = !!g.recentLayoffs;
   form.elements.hiringManagerNamed.checked = !!g.hiringManagerNamed;
   updateGhostPreview();
+  syncStatusFields();
   renderTimeline();
   const dlg = $('#editor');
   if (dlg.showModal) dlg.showModal();
   else dlg.setAttribute('open', '');
 }
+
+/** Only show the date fields that make sense for the chosen status. Values are kept either way. */
+function syncStatusFields() {
+  const status = form.elements.status.value;
+  for (const label of form.querySelectorAll('[data-for]')) label.hidden = !label.dataset.for.split(' ').includes(status);
+}
+form.elements.status.addEventListener('change', syncStatusFields);
 
 function renderTimeline() {
   const app = editing && store.find(editing);

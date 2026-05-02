@@ -59,26 +59,41 @@
   <dialog id="editor">
     <form id="form" method="dialog">
       <h2 id="form-title">Add application</h2>
-      <div class="grid">
-        <label>Company <input name="company" required></label>
-        <label>Role <input name="role" required></label>
-        <label>Link <input name="url" type="url" placeholder="https://"></label>
-        <label>Source <input name="source" list="sources" placeholder="LinkedIn, referral…"></label>
-        <label>Status <select name="status"></select></label>
-        <label>Applied on <input name="appliedOn" type="date"></label>
-        <label>Last contact <input name="lastContactOn" type="date"></label>
-        <label>Apply by <input name="applyBy" type="date"></label>
-        <label>Offer deadline <input name="offerDeadline" type="date"></label>
-        <label>Next interview <input name="nextInterview" type="datetime-local"></label>
-        <label>Interview details <input name="interviewNote" placeholder="e.g. Technical with Sam, Zoom"></label>
-        <label>Contact name <input name="contactName" placeholder="Recruiter or hiring manager" autocomplete="off"></label>
-        <label>Contact email <input name="contactEmail" type="email" autocomplete="off"></label>
-        <label>Location <input name="location" placeholder="City, or Remote (EU)"></label>
-        <label>Work mode
-          <select name="workMode"><option value="">—</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">On-site</option></select>
-        </label>
-        <label>Salary <input name="salary" placeholder="e.g. £60–70k, ₹25 LPA"></label>
-      </div>
+      <fieldset class="plain">
+        <legend>The job</legend>
+        <div class="grid">
+          <label>Company <input name="company" required></label>
+          <label>Role <input name="role" required></label>
+          <label>Link <input name="url" type="url" placeholder="https://"></label>
+          <label>Source <input name="source" list="sources" placeholder="LinkedIn, referral…"></label>
+          <label>Location <input name="location" placeholder="City, or Remote (EU)"></label>
+          <label>Work mode
+            <select name="workMode"><option value="">—</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">On-site</option></select>
+          </label>
+          <label>Salary <input name="salary" placeholder="e.g. £60–70k, ₹25 LPA"></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="plain">
+        <legend>Progress</legend>
+        <div class="grid">
+          <label>Status <select name="status"></select></label>
+          <label data-for="saved">Apply by <input name="applyBy" type="date"></label>
+          <label data-for="applied screening interviewing offer rejected ghosted withdrawn">Applied on <input name="appliedOn" type="date"></label>
+          <label data-for="applied screening interviewing">Last contact <input name="lastContactOn" type="date"></label>
+          <label data-for="screening interviewing">Next interview <input name="nextInterview" type="datetime-local"></label>
+          <label data-for="screening interviewing">Interview details <input name="interviewNote" placeholder="e.g. Technical with Sam, Zoom"></label>
+          <label data-for="offer">Offer deadline <input name="offerDeadline" type="date"></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="plain">
+        <legend>Contact</legend>
+        <div class="grid">
+          <label>Name <input name="contactName" placeholder="Recruiter or hiring manager" autocomplete="off"></label>
+          <label>Email <input name="contactEmail" type="email" autocomplete="off"></label>
+        </div>
+      </fieldset>
       <datalist id="sources"><option>LinkedIn</option><option>Referral</option><option>Company site</option><option>Indeed</option><option>Wellfound</option><option>Recruiter</option></datalist>
 
       <fieldset>
