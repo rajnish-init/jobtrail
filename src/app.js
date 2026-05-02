@@ -79,7 +79,9 @@ function renderAgenda() {
           ? `${action.template ? `<a class="btn small" href="${esc(mailtoLink(app.contactEmail, action.template.subject, action.template.body))}">${app.contactEmail ? 'Email ' + esc(app.contactName || app.contactEmail) : 'Open in email app'}</a><button class="small" data-copy="${app.id}">Copy email</button>` : ''}<button class="small" data-followed="${app.id}">I followed up</button>`
           : action.kind === 'close'
             ? `<button class="small" data-status="${app.id}:ghosted">Mark ghosted</button>`
-            : `<button class="small" data-status="${app.id}:applied">Mark applied</button><button class="small" data-status="${app.id}:withdrawn">Archive</button>`;
+            : action.kind === 'interview'
+              ? `<button class="small" data-edit="${app.id}">Open notes</button>`
+              : `<button class="small" data-status="${app.id}:applied">Mark applied</button><button class="small" data-status="${app.id}:withdrawn">Archive</button>`;
       return `<li class="u${action.urgency}">
         <div class="who">${esc(app.role)} <span class="co">· ${esc(app.company)}</span></div>
         <div class="what">${esc(action.text)}</div>
@@ -143,7 +145,7 @@ function renderTable() {
 }
 
 // ---------- editor ----------
-const FIELDS = ['company', 'role', 'url', 'source', 'status', 'appliedOn', 'lastContactOn', 'contactName', 'contactEmail', 'location', 'workMode', 'salary', 'notes'];
+const FIELDS = ['company', 'role', 'url', 'source', 'status', 'appliedOn', 'lastContactOn', 'contactName', 'contactEmail', 'location', 'workMode', 'salary', 'nextInterview', 'interviewNote', 'notes'];
 const form = $('#form');
 form.elements.status.innerHTML = STATUSES.map((s) => `<option>${s}</option>`).join('');
 
@@ -316,7 +318,7 @@ $('#import').addEventListener('change', async (e) => {
 if (new URLSearchParams(location.search).has('demo') && !store.apps.length) {
   const ago = (n) => addDays(today(), -n);
   store.replaceAll([
-    { id: uid(), company: 'Northwind', role: 'Backend Engineer', status: 'interviewing', source: 'Referral', appliedOn: ago(21), respondedOn: ago(16), lastContactOn: ago(6), contactName: 'Priya Shah', followUps: [], ghost: { postedOn: ago(3), salaryListed: true, hiringManagerNamed: true } },
+    { id: uid(), company: 'Northwind', role: 'Backend Engineer', status: 'interviewing', source: 'Referral', appliedOn: ago(21), respondedOn: ago(16), lastContactOn: ago(6), nextInterview: `${ago(-1)}T15:00`, interviewNote: 'System design with Priya', contactName: 'Priya Shah', followUps: [], ghost: { postedOn: ago(3), salaryListed: true, hiringManagerNamed: true } },
     { id: uid(), company: 'Globex', role: 'Platform Engineer', status: 'applied', source: 'LinkedIn', appliedOn: ago(9), followUps: [], ghost: { postedOn: ago(12), salaryListed: true } },
     { id: uid(), company: 'Initech', role: 'Software Engineer II', status: 'applied', source: 'LinkedIn', appliedOn: ago(40), followUps: [ago(31), ago(18)], ghost: { postedOn: ago(70), repostCount: 3, salaryListed: false, applicants: 900, description: 'Join our talent community! We are always hiring passionate rockstar engineers for a fast-paced environment.' } },
     { id: uid(), company: 'Umbrella', role: 'Full Stack Developer', status: 'rejected', source: 'Company site', appliedOn: ago(30), respondedOn: ago(23), followUps: [] },

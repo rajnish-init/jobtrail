@@ -6,7 +6,7 @@ test('demo mode loads sample data, stats and the today list', async () => {
   const ui = await boot({ url: 'http://localhost/?demo' });
   assert.equal(ui.$$('.stat').length, 6);
   const agenda = ui.text('#agenda');
-  assert.match(agenda, /Northwind/);
+  assert.match(agenda, /Northwind.*Interview tomorrow at 15:00 \(System design with Priya\)/);
   assert.match(agenda, /Initech.*Mark it as ghosted/);
   assert.equal(ui.$$('#apps tr').length, 4, 'open filter hides the rejected one');
 });

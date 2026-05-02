@@ -68,6 +68,18 @@ test('nextAction: closed applications need nothing', () => {
   }
 });
 
+test('nextAction: interview prep reminders and no nagging before it', () => {
+  const at = (n, time = '') => daysAgo(-n) + time;
+  const base = { role: 'Dev', status: 'interviewing', appliedOn: daysAgo(20), lastContactOn: daysAgo(10) };
+  assert.match(nextAction({ ...base, nextInterview: at(0, 'T14:30'), interviewNote: 'Panel' }, TODAY).text, /^Interview today at 14:30 \(Panel\)/);
+  assert.match(nextAction({ ...base, nextInterview: at(1) }, TODAY).text, /^Interview tomorrow\./);
+  assert.equal(nextAction({ ...base, nextInterview: at(3) }, TODAY).urgency, 2);
+  assert.equal(nextAction({ ...base, nextInterview: at(6) }, TODAY), null, 'quiet days before an interview are fine');
+  // two days after the interview: too soon to chase; six days after: ask about next steps
+  assert.equal(nextAction({ ...base, nextInterview: at(-2) }, TODAY), null);
+  assert.equal(nextAction({ ...base, nextInterview: at(-6) }, TODAY).kind, 'follow-up');
+});
+
 test('agenda sorts by urgency', () => {
   const list = agenda(
     [

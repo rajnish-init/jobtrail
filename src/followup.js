@@ -21,7 +21,19 @@ export function nextAction(app, today = new Date()) {
     return null;
   }
 
-  const last = latest([app.lastContactOn, app.appliedOn, ...(app.followUps || [])]);
+  // Interviews: prep reminders before, and no nagging while one is coming up.
+  const iv = app.nextInterview && /^\d{4}-\d{2}-\d{2}/.test(app.nextInterview) ? app.nextInterview : null;
+  if (iv) {
+    const until = daysBetween(today, iv);
+    const at = iv.length > 10 ? ` at ${iv.slice(11, 16)}` : '';
+    const what = app.interviewNote ? ` (${app.interviewNote})` : '';
+    if (until === 0) return { kind: 'interview', urgency: 3, text: `Interview today${at}${what}. Re-read the job description and your notes.` };
+    if (until === 1) return { kind: 'interview', urgency: 3, text: `Interview tomorrow${at}${what}. Prepare questions to ask them.` };
+    if (until > 1 && until <= 3) return { kind: 'interview', urgency: 2, text: `Interview in ${until} days${at}${what}.` };
+    if (until > 3) return null;
+  }
+
+  const last = latest([app.lastContactOn, app.appliedOn, iv && iv.slice(0, 10), ...(app.followUps || [])]);
   if (!last) return null;
   const quiet = daysBetween(last, today);
   const nudges = (app.followUps || []).length;
