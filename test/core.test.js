@@ -104,6 +104,17 @@ test('agenda hides snoozed items until the snooze ends', () => {
   assert.equal(agenda([{ ...app, snoozedUntil: daysAgo(0) }], TODAY).length, 1);
 });
 
+test('follow-up thresholds are configurable', () => {
+  const app = { status: 'applied', appliedOn: daysAgo(4) };
+  assert.equal(nextAction(app, TODAY), null);
+  assert.equal(nextAction(app, TODAY, { firstFollowUp: 3 }).kind, 'follow-up');
+  const nudged = { status: 'applied', appliedOn: daysAgo(40), followUps: [daysAgo(30), daysAgo(20)] };
+  assert.equal(nextAction(nudged, TODAY).kind, 'close');
+  const three = nextAction(nudged, TODAY, { maxFollowUps: 3 });
+  assert.equal(three.kind, 'follow-up');
+  assert.match(three.text, /One last nudge/);
+});
+
 test('agenda sorts by urgency', () => {
   const list = agenda(
     [

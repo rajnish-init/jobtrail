@@ -11,7 +11,18 @@ export { daysBetween };
  * app: { id, company, role, status, appliedOn, lastContactOn, followUps: [dateStr], contactName }
  * Returns null or { kind, urgency (0-3), text, template }
  */
-export function nextAction(app, today = new Date()) {
+/** Days of silence before each nudge. Users can change these in Settings. */
+export const DEFAULT_RULES = {
+  firstFollowUp: 7, // after applying
+  nextFollowUp: 7, // after each follow-up
+  ghostAfter: 14, // after the last follow-up, suggest marking as ghosted
+  maxFollowUps: 2,
+  interviewCheckIn: 5, // after an interview or recruiter call
+  staleSaved: 5, // saved but not applied
+};
+
+export function nextAction(app, today = new Date(), rules = DEFAULT_RULES) {
+  const r = { ...DEFAULT_RULES, ...rules };
   if (app.status === 'offer' && app.offerDeadline) {
     const left = daysBetween(today, app.offerDeadline);
     if (left < 0) return null;
@@ -30,7 +41,7 @@ export function nextAction(app, today = new Date()) {
     }
     if (!app.savedOn) return null;
     const d = daysBetween(app.savedOn, today);
-    if (d >= 5) return { kind: 'apply', urgency: 1, text: `Saved ${d} days ago. Apply or archive it.` };
+    if (d >= r.staleSaved) return { kind: 'apply', urgency: 1, text: `Saved ${d} days ago. Apply or archive it.` };
     return null;
   }
 
@@ -52,9 +63,9 @@ export function nextAction(app, today = new Date()) {
   const nudges = (app.followUps || []).length;
 
   if (app.status === 'applied') {
-    if (nudges === 0 && quiet >= 7) return act('follow-up', 2, `No reply ${quiet} days after applying. Send a short follow-up.`, 'first', app);
-    if (nudges === 1 && quiet >= 7) return act('follow-up', 2, `Still quiet ${quiet} days after your follow-up. One last nudge.`, 'second', app);
-    if (nudges >= 2 && quiet >= 14) return { kind: 'close', urgency: 1, text: `${quiet} days of silence after ${nudges} follow-ups. Mark it as ghosted and move on.` };
+    if (nudges === 0 && quiet >= r.firstFollowUp) return act('follow-up', 2, `No reply ${quiet} days after applying. Send a short follow-up.`, 'first', app);
+    if (nudges > 0 && nudges < r.maxFollowUps && quiet >= r.nextFollowUp) return act('follow-up', 2, `Still quiet ${quiet} days after your follow-up.${nudges === r.maxFollowUps - 1 ? ' One last nudge.' : ''}`, 'second', app);
+    if (nudges >= r.maxFollowUps && quiet >= r.ghostAfter) return { kind: 'close', urgency: 1, text: `${quiet} days of silence after ${nudges} follow-ups. Mark it as ghosted and move on.` };
     return null;
   }
 
@@ -62,8 +73,8 @@ export function nextAction(app, today = new Date()) {
     // Only follow-ups sent since they first responded count at this stage.
     const since = app.respondedOn;
     const stageNudges = since ? (app.followUps || []).filter((d) => daysBetween(since, d) >= 0).length : nudges;
-    if (quiet >= 5 && stageNudges === 0) return act('follow-up', 3, `${quiet} days since your last conversation. Ask about next steps.`, 'interview', app);
-    if (quiet >= 7) return act('follow-up', 2, `${quiet} days without news after an interview. Check in again.`, 'interview', app);
+    if (quiet >= r.interviewCheckIn && stageNudges === 0) return act('follow-up', 3, `${quiet} days since your last conversation. Ask about next steps.`, 'interview', app);
+    if (quiet >= r.nextFollowUp) return act('follow-up', 2, `${quiet} days without news after an interview. Check in again.`, 'interview', app);
   }
   return null;
 }
@@ -136,10 +147,10 @@ function median(xs) {
 }
 
 /** Applications that need something from you today, most urgent first. */
-export function agenda(apps, today = new Date()) {
+export function agenda(apps, today = new Date(), rules = DEFAULT_RULES) {
   return apps
     .filter((app) => !app.snoozedUntil || daysBetween(today, app.snoozedUntil) <= 0)
-    .map((app) => ({ app, action: nextAction(app, today) }))
+    .map((app) => ({ app, action: nextAction(app, today, rules) }))
     .filter((x) => x.action)
     .sort((a, b) => b.action.urgency - a.action.urgency);
 }
