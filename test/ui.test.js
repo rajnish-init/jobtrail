@@ -229,3 +229,11 @@ test('editor saves location, work mode, salary and contact email', async () => {
   assert.deepEqual([a.location, a.workMode, a.salary, a.contactEmail], ['Lisbon', 'remote', '€70k', 'ana@acme.test']);
   assert.match(ui.text('#apps .co'), /Acme · Lisbon · Remote/);
 });
+
+test('follow-up items link to a prefilled email to the contact', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'g', company: 'Globex', role: 'SRE', status: 'applied', appliedOn: daysAgo(9), contactName: 'Ana Ruiz', contactEmail: 'ana@globex.test', followUps: [] }] } });
+  const a = ui.$$('#agenda a').find((x) => x.textContent.includes('Email'));
+  assert.equal(a.textContent, 'Email Ana Ruiz');
+  assert.match(a.getAttribute('href'), /^mailto:ana@globex\.test\?subject=SRE%20application/);
+  assert.match(decodeURIComponent(a.getAttribute('href')), /Hi Ana,/);
+});

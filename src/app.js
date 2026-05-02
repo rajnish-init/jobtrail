@@ -1,7 +1,7 @@
 import { ghostScore } from './ghost.js';
 import { STATUSES, agenda, stats } from './followup.js';
 import { toCsv, fromCsv, toBackup, fromBackup, mergeById, withoutDuplicates } from './io.js';
-import { esc, safeUrl } from './util.js';
+import { esc, safeUrl, mailtoLink } from './util.js';
 import { addDays, daysBetween } from './dates.js';
 import { createStore, uid } from './store.js';
 import { toast } from './toast.js';
@@ -76,7 +76,7 @@ function renderAgenda() {
         : '';
       const btns =
         action.kind === 'follow-up'
-          ? `${action.template ? `<button class="small" data-copy="${app.id}">Copy email</button>` : ''}<button class="small" data-followed="${app.id}">I followed up</button>`
+          ? `${action.template ? `<a class="btn small" href="${esc(mailtoLink(app.contactEmail, action.template.subject, action.template.body))}">${app.contactEmail ? 'Email ' + esc(app.contactName || app.contactEmail) : 'Open in email app'}</a><button class="small" data-copy="${app.id}">Copy email</button>` : ''}<button class="small" data-followed="${app.id}">I followed up</button>`
           : action.kind === 'close'
             ? `<button class="small" data-status="${app.id}:ghosted">Mark ghosted</button>`
             : `<button class="small" data-status="${app.id}:applied">Mark applied</button><button class="small" data-status="${app.id}:withdrawn">Archive</button>`;

@@ -24,3 +24,10 @@ test('safeUrl rejects script and data URLs', () => {
   assert.equal(safeUrl(''), '');
   assert.equal(safeUrl('http://'), '');
 });
+
+test('mailtoLink encodes subject and body, drops invalid addresses', async () => {
+  const { mailtoLink } = await import('../src/util.js');
+  assert.equal(mailtoLink('hr@acme.test', 'Hi & bye', 'Line 1\nLine 2'), 'mailto:hr@acme.test?subject=Hi%20%26%20bye&body=Line%201%0ALine%202');
+  assert.match(mailtoLink('x@y.test?cc=evil@z.test', 's', 'b'), /^mailto:\?subject=/);
+  assert.equal(mailtoLink('', 's', 'b'), 'mailto:?subject=s&body=b');
+});

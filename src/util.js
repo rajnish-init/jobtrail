@@ -19,3 +19,11 @@ export function safeUrl(raw) {
     return '';
   }
 }
+
+const EMAIL = /^[^\s@<>"?&,;]+@[^\s@<>"?&,;]+\.[^\s@<>"?&,;]+$/;
+
+/** mailto: link with subject and body. Uses encodeURIComponent (URLSearchParams would turn spaces into "+"). */
+export function mailtoLink(to, subject, body) {
+  const addr = EMAIL.test(String(to ?? '').trim()) ? String(to).trim() : '';
+  return `mailto:${addr}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}

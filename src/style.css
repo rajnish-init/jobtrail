@@ -33,7 +33,7 @@ h2 { margin: 0 0 10px; font-size: 1.05rem; }
 .tag { margin: 4px 0 0; color: var(--muted); }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 button, .btn, select, input, textarea { font: inherit; color: var(--ink); }
-button, .btn { cursor: pointer; border: 1px solid var(--line); background: var(--card); padding: 7px 12px; border-radius: 8px; display: inline-block; }
+button, .btn { text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: var(--card); padding: 7px 12px; border-radius: 8px; display: inline-block; }
 .primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .small { padding: 3px 8px; font-size: 0.85rem; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
