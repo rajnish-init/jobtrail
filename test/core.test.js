@@ -80,6 +80,12 @@ test('nextAction: interview prep reminders and no nagging before it', () => {
   assert.equal(nextAction({ ...base, nextInterview: at(-6) }, TODAY).kind, 'follow-up');
 });
 
+test('nextAction: follow-ups from the applied stage do not mute interview reminders', () => {
+  const a = nextAction({ role: 'Dev', status: 'interviewing', appliedOn: daysAgo(30), followUps: [daysAgo(22)], respondedOn: daysAgo(15), lastContactOn: daysAgo(5) }, TODAY);
+  assert.equal(a.urgency, 3);
+  assert.match(a.text, /Ask about next steps/);
+});
+
 test('agenda sorts by urgency', () => {
   const list = agenda(
     [

@@ -46,7 +46,10 @@ export function nextAction(app, today = new Date()) {
   }
 
   if (app.status === 'screening' || app.status === 'interviewing') {
-    if (quiet >= 5 && nudges === 0) return act('follow-up', 3, `${quiet} days since your last conversation. Ask about next steps.`, 'interview', app);
+    // Only follow-ups sent since they first responded count at this stage.
+    const since = app.respondedOn;
+    const stageNudges = since ? (app.followUps || []).filter((d) => daysBetween(since, d) >= 0).length : nudges;
+    if (quiet >= 5 && stageNudges === 0) return act('follow-up', 3, `${quiet} days since your last conversation. Ask about next steps.`, 'interview', app);
     if (quiet >= 7) return act('follow-up', 2, `${quiet} days without news after an interview. Check in again.`, 'interview', app);
   }
   return null;
