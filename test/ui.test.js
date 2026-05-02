@@ -201,3 +201,16 @@ test('filter menu shows counts and can pick a single status', async () => {
   assert.match(ui.text('#apps'), /Umbrella/);
   assert.equal(ui.$('#filter').value, 'rejected', 'selection survives re-render');
 });
+
+test('clicking a column header sorts and updates aria-sort', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  const roles = () => ui.$$('#apps tr td:first-child').map((td) => td.firstChild.textContent.trim());
+  ui.click('th[data-sort="ghost"] button');
+  assert.equal(roles()[0], 'Software Engineer II');
+  assert.equal(ui.$('th[data-sort="ghost"]').getAttribute('aria-sort'), 'descending');
+  assert.equal(ui.$('th[data-sort="applied"]').getAttribute('aria-sort'), null);
+  ui.click('th[data-sort="role"] button');
+  assert.deepEqual(roles(), [...roles()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })));
+  ui.click('th[data-sort="role"] button');
+  assert.equal(ui.$('th[data-sort="role"]').getAttribute('aria-sort'), 'descending');
+});

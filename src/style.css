@@ -95,3 +95,9 @@ footer a { color: inherit; }
 #timeline { list-style: none; margin: 10px 0 0; padding: 0; max-height: 180px; overflow-y: auto; }
 #timeline li { display: flex; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
 #timeline time { color: var(--muted); min-width: 64px; font-variant-numeric: tabular-nums; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+th[data-sort] button { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+th[data-sort] button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+th[aria-sort="ascending"] button::after { content: "▲"; font-size: 0.7em; }
+th[aria-sort="descending"] button::after { content: "▼"; font-size: 0.7em; }

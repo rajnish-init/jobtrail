@@ -1,5 +1,5 @@
 // Filtering and sorting for the applications list. Pure functions, no DOM.
-import { CLOSED } from './followup.js';
+import { CLOSED, STATUSES } from './followup.js';
 
 const fold = (s) =>
   String(s ?? '')
@@ -35,4 +35,22 @@ export function groupCounts(apps) {
     else c.open++;
   }
   return c;
+}
+
+const dateOf = (a) => a.appliedOn || a.savedOn || '';
+
+/**
+ * key: 'role' | 'status' | 'applied' | 'ghost'; dir: 'asc' | 'desc'
+ * scoreOf: (app) => number, used for 'ghost'
+ * Ties fall back to newest first so the order is stable and predictable.
+ */
+export function sortApps(apps, { key = 'applied', dir = 'desc', scoreOf = () => 0 } = {}) {
+  const cmp = {
+    role: (a, b) => `${a.role} ${a.company}`.localeCompare(`${b.role} ${b.company}`, undefined, { sensitivity: 'base' }),
+    status: (a, b) => STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status),
+    applied: (a, b) => dateOf(a).localeCompare(dateOf(b)),
+    ghost: (a, b) => scoreOf(a) - scoreOf(b),
+  }[key] || (() => 0);
+  const sign = dir === 'asc' ? 1 : -1;
+  return [...apps].sort((a, b) => sign * cmp(a, b) || dateOf(b).localeCompare(dateOf(a)));
 }

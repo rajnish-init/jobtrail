@@ -6,7 +6,7 @@ import { addDays, daysBetween } from './dates.js';
 import { createStore, uid } from './store.js';
 import { toast } from './toast.js';
 import { timeline } from './timeline.js';
-import { filterApps, groupCounts } from './view.js';
+import { filterApps, groupCounts, sortApps } from './view.js';
 
 const $ = (s) => document.querySelector(s);
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -99,13 +99,27 @@ function renderFilter() {
 }
 
 let filterValue = 'open';
+const sort = { key: 'applied', dir: 'desc' };
+
+document.querySelector('thead').addEventListener('click', (e) => {
+  const th = e.target.closest('th[data-sort]');
+  if (!th) return;
+  const key = th.dataset.sort;
+  // First click: the most useful direction for that column; second click flips it.
+  sort.dir = sort.key === key ? (sort.dir === 'asc' ? 'desc' : 'asc') : key === 'role' || key === 'status' ? 'asc' : 'desc';
+  sort.key = key;
+  renderTable();
+});
 
 function renderTable() {
   renderFilter();
   const f = filterValue;
   const query = $('#search').value;
-  const rows = filterApps(store.apps, { group: f, query })
-    .sort((a, b) => (b.appliedOn || b.savedOn || '').localeCompare(a.appliedOn || a.savedOn || ''));
+  const rows = sortApps(filterApps(store.apps, { group: f, query }), { ...sort, scoreOf: (a) => ghostOf(a).score });
+  for (const th of document.querySelectorAll('th[data-sort]')) {
+    if (th.dataset.sort === sort.key) th.setAttribute('aria-sort', sort.dir === 'asc' ? 'ascending' : 'descending');
+    else th.removeAttribute('aria-sort');
+  }
   if (!rows.length) {
     const what = query.trim() ? `matching “${esc(query.trim())}”` : '';
     $('#apps').innerHTML = `<tr><td colspan="5" class="empty">No ${f === 'all' ? '' : f + ' '}applications ${what}.</td></tr>`;
