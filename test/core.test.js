@@ -86,6 +86,18 @@ test('nextAction: follow-ups from the applied stage do not mute interview remind
   assert.match(a.text, /Ask about next steps/);
 });
 
+test('nextAction: offer deadlines and apply-by dates', () => {
+  const soon = (n) => daysAgo(-n);
+  assert.match(nextAction({ status: 'offer', offerDeadline: soon(1) }, TODAY).text, /^Offer deadline tomorrow/);
+  assert.equal(nextAction({ status: 'offer', offerDeadline: soon(1) }, TODAY).urgency, 3);
+  assert.equal(nextAction({ status: 'offer', offerDeadline: soon(6) }, TODAY).urgency, 1);
+  assert.equal(nextAction({ status: 'offer', offerDeadline: soon(20) }, TODAY), null);
+  assert.equal(nextAction({ status: 'offer' }, TODAY), null);
+  assert.match(nextAction({ status: 'saved', savedOn: daysAgo(1), applyBy: soon(0) }, TODAY).text, /close today/);
+  assert.match(nextAction({ status: 'saved', savedOn: daysAgo(1), applyBy: soon(-2) }, TODAY).text, /passed 2 days ago/);
+  assert.equal(nextAction({ status: 'saved', savedOn: daysAgo(1), applyBy: soon(10) }, TODAY), null);
+});
+
 test('agenda sorts by urgency', () => {
   const list = agenda(
     [

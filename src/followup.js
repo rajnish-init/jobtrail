@@ -12,9 +12,22 @@ export { daysBetween };
  * Returns null or { kind, urgency (0-3), text, template }
  */
 export function nextAction(app, today = new Date()) {
+  if (app.status === 'offer' && app.offerDeadline) {
+    const left = daysBetween(today, app.offerDeadline);
+    if (left < 0) return null;
+    const when = left === 0 ? 'today' : left === 1 ? 'tomorrow' : `in ${left} days`;
+    if (left <= 3) return { kind: 'decide', urgency: 3, text: `Offer deadline ${when}. Decide, or ask for more time.` };
+    if (left <= 7) return { kind: 'decide', urgency: 1, text: `Offer deadline ${when}.` };
+    return null;
+  }
   if (CLOSED.has(app.status)) return null;
 
   if (app.status === 'saved') {
+    if (app.applyBy) {
+      const left = daysBetween(today, app.applyBy);
+      if (left >= 0 && left <= 3) return { kind: 'apply', urgency: 3, text: `Applications close ${left === 0 ? 'today' : left === 1 ? 'tomorrow' : `in ${left} days`}.` };
+      if (left < 0) return { kind: 'apply', urgency: 1, text: `The apply-by date passed ${-left} day${left === -1 ? '' : 's'} ago. Archive it, or apply anyway.` };
+    }
     if (!app.savedOn) return null;
     const d = daysBetween(app.savedOn, today);
     if (d >= 5) return { kind: 'apply', urgency: 1, text: `Saved ${d} days ago. Apply or archive it.` };

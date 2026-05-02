@@ -83,6 +83,8 @@ function renderAgenda() {
           ? `${action.template ? `<a class="btn small" href="${esc(mailtoLink(app.contactEmail, action.template.subject, action.template.body))}">${app.contactEmail ? 'Email ' + esc(app.contactName || app.contactEmail) : 'Open in email app'}</a><button class="small" data-copy="${app.id}">Copy email</button>` : ''}<button class="small" data-followed="${app.id}">I followed up</button>`
           : action.kind === 'close'
             ? `<button class="small" data-status="${app.id}:ghosted">Mark ghosted</button>`
+            : action.kind === 'decide'
+              ? `<button class="small" data-edit="${app.id}">Open</button>`
             : action.kind === 'interview'
               ? `<button class="small" data-edit="${app.id}">Open notes</button>`
               : `<button class="small" data-status="${app.id}:applied">Mark applied</button><button class="small" data-status="${app.id}:withdrawn">Archive</button>`;
@@ -149,7 +151,7 @@ function renderTable() {
 }
 
 // ---------- editor ----------
-const FIELDS = ['company', 'role', 'url', 'source', 'status', 'appliedOn', 'lastContactOn', 'contactName', 'contactEmail', 'location', 'workMode', 'salary', 'nextInterview', 'interviewNote', 'notes'];
+const FIELDS = ['company', 'role', 'url', 'source', 'status', 'appliedOn', 'lastContactOn', 'contactName', 'contactEmail', 'location', 'workMode', 'salary', 'applyBy', 'offerDeadline', 'nextInterview', 'interviewNote', 'notes'];
 const form = $('#form');
 form.elements.status.innerHTML = STATUSES.map((s) => `<option>${s}</option>`).join('');
 
