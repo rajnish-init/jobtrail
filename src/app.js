@@ -7,6 +7,7 @@ import { createStore, uid } from './store.js';
 import { toast } from './toast.js';
 import { timeline } from './timeline.js';
 import { filterApps, groupCounts, sortApps } from './view.js';
+import { upcomingInterviews, interviewsIcs } from './ics.js';
 
 const $ = (s) => document.querySelector(s);
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -64,6 +65,9 @@ function renderStats() {
 }
 
 function renderAgenda() {
+  const upcoming = upcomingInterviews(store.apps, today());
+  $('#ics').hidden = !upcoming.length;
+  $('#ics').textContent = `Add ${upcoming.length === 1 ? 'interview' : `${upcoming.length} interviews`} to calendar`;
   const items = agenda(store.apps);
   if (!items.length) {
     $('#agenda').innerHTML = `<li class="empty">${store.apps.length ? 'Nothing needs you today.' : 'Add your first application to get started.'}</li>`;
@@ -291,6 +295,7 @@ function download(text, name, type) {
 }
 
 $('#export').addEventListener('click', () => download(toCsv(store.apps), `jobtrail-${today()}.csv`, 'text/csv'));
+$('#ics').addEventListener('click', () => download(interviewsIcs(upcomingInterviews(store.apps, today())), 'jobtrail-interviews.ics', 'text/calendar'));
 $('#backup').addEventListener('click', () => download(toBackup(store.apps), `jobtrail-backup-${today()}.json`, 'application/json'));
 
 $('#import').addEventListener('change', async (e) => {

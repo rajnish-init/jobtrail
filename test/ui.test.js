@@ -237,3 +237,14 @@ test('follow-up items link to a prefilled email to the contact', async () => {
   assert.match(a.getAttribute('href'), /^mailto:ana@globex\.test\?subject=SRE%20application/);
   assert.match(decodeURIComponent(a.getAttribute('href')), /Hi Ana,/);
 });
+
+test('calendar button appears for upcoming interviews and downloads an .ics', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  assert.ok(!ui.$('#ics').hidden);
+  assert.equal(ui.$('#ics').textContent, 'Add interview to calendar');
+  ui.click('#ics');
+  const ics = await ui.lastDownload();
+  assert.match(ics, /SUMMARY:Interview: Backend Engineer at Northwind/);
+  const empty = await boot();
+  assert.ok(empty.$('#ics').hidden);
+});
