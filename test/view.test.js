@@ -22,3 +22,8 @@ test('filterApps combines status group and query', () => {
   assert.deepEqual(filterApps(apps, { group: 'closed' }).map((a) => a.company), ['Globex']);
   assert.deepEqual(filterApps(apps, { group: 'saved' }).map((a) => a.company), ['Hooli']);
 });
+
+test('groupCounts', async () => {
+  const { groupCounts } = await import('../src/view.js');
+  assert.deepEqual(groupCounts(apps), { open: 2, all: 3, closed: 1, applied: 1, rejected: 1, saved: 1 });
+});

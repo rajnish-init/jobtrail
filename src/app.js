@@ -1,12 +1,12 @@
 import { ghostScore } from './ghost.js';
-import { STATUSES, CLOSED, agenda, stats } from './followup.js';
+import { STATUSES, agenda, stats } from './followup.js';
 import { toCsv, fromCsv, toBackup, fromBackup, mergeById, withoutDuplicates } from './io.js';
 import { esc, safeUrl } from './util.js';
 import { addDays, daysBetween } from './dates.js';
 import { createStore, uid } from './store.js';
 import { toast } from './toast.js';
 import { timeline } from './timeline.js';
-import { filterApps } from './view.js';
+import { filterApps, groupCounts } from './view.js';
 
 const $ = (s) => document.querySelector(s);
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -88,8 +88,21 @@ function renderAgenda() {
     .join('');
 }
 
+function renderFilter() {
+  const sel = $('#filter');
+  const c = groupCounts(store.apps);
+  const opt = (v, label) => `<option value="${v}">${label} (${c[v] || 0})</option>`;
+  sel.innerHTML =
+    opt('open', 'Open') + opt('all', 'All') + opt('closed', 'Closed') +
+    `<optgroup label="By status">${STATUSES.map((st) => opt(st, st[0].toUpperCase() + st.slice(1))).join('')}</optgroup>`;
+  sel.value = filterValue;
+}
+
+let filterValue = 'open';
+
 function renderTable() {
-  const f = $('#filter').value;
+  renderFilter();
+  const f = filterValue;
   const query = $('#search').value;
   const rows = filterApps(store.apps, { group: f, query })
     .sort((a, b) => (b.appliedOn || b.savedOn || '').localeCompare(a.appliedOn || a.savedOn || ''));
@@ -211,7 +224,10 @@ form.addEventListener('submit', (e) => {
 
 $('#cancel').addEventListener('click', closeEditor);
 $('#add').addEventListener('click', () => openEditor(null));
-$('#filter').addEventListener('change', renderTable);
+$('#filter').addEventListener('change', (e) => {
+  filterValue = e.target.value;
+  renderTable();
+});
 $('#search').addEventListener('input', renderTable);
 
 // ---------- row + agenda actions ----------

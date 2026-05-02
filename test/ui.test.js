@@ -189,3 +189,15 @@ test('search filters the table as you type', async () => {
   ui.setValue('#search', 'zzz');
   assert.match(ui.text('#apps'), /No open applications matching “zzz”/);
 });
+
+test('filter menu shows counts and can pick a single status', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  const labels = ui.$$('#filter option').map((o) => o.textContent);
+  assert.ok(labels.includes('Open (4)'));
+  assert.ok(labels.includes('All (5)'));
+  assert.ok(labels.includes('Rejected (1)'));
+  ui.setValue('#filter', 'rejected', 'change');
+  assert.equal(ui.$$('#apps tr').length, 1);
+  assert.match(ui.text('#apps'), /Umbrella/);
+  assert.equal(ui.$('#filter').value, 'rejected', 'selection survives re-render');
+});

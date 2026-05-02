@@ -25,3 +25,14 @@ export function inGroup(app, group) {
 export function filterApps(apps, { group = 'open', query = '' } = {}) {
   return apps.filter((a) => inGroup(a, group) && matches(a, query));
 }
+
+/** Counts for the filter menu: open, all, closed and each status. */
+export function groupCounts(apps) {
+  const c = { open: 0, all: apps.length, closed: 0 };
+  for (const a of apps) {
+    c[a.status] = (c[a.status] || 0) + 1;
+    if (inGroup(a, 'closed')) c.closed++;
+    else c.open++;
+  }
+  return c;
+}
