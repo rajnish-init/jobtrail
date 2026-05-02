@@ -180,3 +180,12 @@ test('editor shows the activity timeline and adds notes with Enter', async () =>
   assert.equal(ui.stored()[0].history.at(-1).text, 'Referred by Sam');
   assert.ok(ui.$('#editor').open || ui.$('#editor').hasAttribute('open'), 'Enter did not submit/close the editor');
 });
+
+test('search filters the table as you type', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  ui.setValue('#search', 'globex');
+  assert.equal(ui.$$('#apps tr').length, 1);
+  assert.match(ui.text('#apps'), /Globex/);
+  ui.setValue('#search', 'zzz');
+  assert.match(ui.text('#apps'), /No open applications matching “zzz”/);
+});

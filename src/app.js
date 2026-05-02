@@ -6,6 +6,7 @@ import { addDays, daysBetween } from './dates.js';
 import { createStore, uid } from './store.js';
 import { toast } from './toast.js';
 import { timeline } from './timeline.js';
+import { filterApps } from './view.js';
 
 const $ = (s) => document.querySelector(s);
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -89,11 +90,12 @@ function renderAgenda() {
 
 function renderTable() {
   const f = $('#filter').value;
-  const rows = store.apps
-    .filter((a) => f === 'all' || (f === 'closed') === CLOSED.has(a.status))
+  const query = $('#search').value;
+  const rows = filterApps(store.apps, { group: f, query })
     .sort((a, b) => (b.appliedOn || b.savedOn || '').localeCompare(a.appliedOn || a.savedOn || ''));
   if (!rows.length) {
-    $('#apps').innerHTML = `<tr><td colspan="5" class="empty">No ${f === 'all' ? '' : f + ' '}applications.</td></tr>`;
+    const what = query.trim() ? `matching “${esc(query.trim())}”` : '';
+    $('#apps').innerHTML = `<tr><td colspan="5" class="empty">No ${f === 'all' ? '' : f + ' '}applications ${what}.</td></tr>`;
     return;
   }
   $('#apps').innerHTML = rows
@@ -210,6 +212,7 @@ form.addEventListener('submit', (e) => {
 $('#cancel').addEventListener('click', closeEditor);
 $('#add').addEventListener('click', () => openEditor(null));
 $('#filter').addEventListener('change', renderTable);
+$('#search').addEventListener('input', renderTable);
 
 // ---------- row + agenda actions ----------
 document.addEventListener('click', async (e) => {
