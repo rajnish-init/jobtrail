@@ -98,6 +98,12 @@ test('nextAction: offer deadlines and apply-by dates', () => {
   assert.equal(nextAction({ status: 'saved', savedOn: daysAgo(1), applyBy: soon(10) }, TODAY), null);
 });
 
+test('agenda hides snoozed items until the snooze ends', () => {
+  const app = { id: 1, status: 'applied', appliedOn: daysAgo(10) };
+  assert.equal(agenda([{ ...app, snoozedUntil: daysAgo(-2) }], TODAY).length, 0);
+  assert.equal(agenda([{ ...app, snoozedUntil: daysAgo(0) }], TODAY).length, 1);
+});
+
 test('agenda sorts by urgency', () => {
   const list = agenda(
     [

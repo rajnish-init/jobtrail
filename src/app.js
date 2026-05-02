@@ -91,7 +91,7 @@ function renderAgenda() {
       return `<li class="u${action.urgency}">
         <div class="who">${esc(app.role)} <span class="co">· ${esc(app.company)}</span></div>
         <div class="what">${esc(action.text)}</div>
-        <div class="btns">${btns}</div>${email}</li>`;
+        <div class="btns">${btns}<button class="small ghost-btn" data-snooze="${app.id}">Snooze 3 days</button></div>${email}</li>`;
     })
     .join('');
 }
@@ -270,6 +270,9 @@ document.addEventListener('click', async (e) => {
     const i = store.apps.findIndex((a) => a.id === t.dataset.del);
     const removed = store.remove(t.dataset.del);
     if (removed) toast(`Deleted ${removed.role} at ${removed.company}`, { action: { label: 'Undo', run: () => store.restore(removed, i) } });
+  } else if (t.dataset.snooze) {
+    const app = store.snooze(t.dataset.snooze, 3);
+    toast(`Snoozed ${app.role} at ${app.company} for 3 days`, { action: { label: 'Undo', run: () => store.snooze(app.id, 0) } });
   } else if (t.dataset.followed) {
     store.followUp(t.dataset.followed);
   } else if (t.dataset.status) {

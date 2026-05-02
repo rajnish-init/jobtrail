@@ -261,3 +261,13 @@ test('editor shows date fields that fit the status', async () => {
   ui.setValue('#form [name=status]', 'offer', 'change');
   assert.deepEqual(visible(), ['appliedOn', 'offerDeadline']);
 });
+
+test('snoozing hides an item from today and can be undone', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'g', company: 'Globex', role: 'SRE', status: 'applied', appliedOn: daysAgo(9), followUps: [] }] } });
+  ui.click('[data-snooze="g"]');
+  assert.doesNotMatch(ui.text('#agenda'), /Globex/);
+  assert.equal(ui.stored()[0].snoozedUntil, daysAgo(-3));
+  ui.click(ui.$$('#toasts button').find((b) => b.textContent === 'Undo'));
+  assert.match(ui.text('#agenda'), /Globex/);
+  assert.equal(ui.stored()[0].snoozedUntil, undefined);
+});

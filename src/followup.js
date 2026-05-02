@@ -138,6 +138,7 @@ function median(xs) {
 /** Applications that need something from you today, most urgent first. */
 export function agenda(apps, today = new Date()) {
   return apps
+    .filter((app) => !app.snoozedUntil || daysBetween(today, app.snoozedUntil) <= 0)
     .map((app) => ({ app, action: nextAction(app, today) }))
     .filter((x) => x.action)
     .sort((a, b) => b.action.urgency - a.action.urgency);

@@ -1,6 +1,6 @@
 // Application state, persistence and the actions that change it.
 // No DOM access: the UI subscribes to changes and re-renders.
-import { todayISO } from './dates.js';
+import { todayISO, addDays } from './dates.js';
 import { migrate, SCHEMA_VERSION } from './migrate.js';
 
 export const KEY = 'jobtrail.apps';
@@ -112,6 +112,15 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
       app.followUps = [...(app.followUps || []), today()];
       log(app, { type: 'follow-up' });
       commit({ type: 'follow-up', id });
+      return app;
+    },
+    /** Hide from the today list until `days` from now. snooze(id, 0) clears it. */
+    snooze(id, days) {
+      const app = find(id);
+      if (!app) return null;
+      if (days > 0) app.snoozedUntil = addDays(today(), days);
+      else delete app.snoozedUntil;
+      commit({ type: 'snooze', id });
       return app;
     },
     note(id, text) {
