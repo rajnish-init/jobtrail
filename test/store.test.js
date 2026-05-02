@@ -93,3 +93,17 @@ test('history records creation, status changes, follow-ups and notes', () => {
     { on: '2026-06-03', type: 'note', text: 'Spoke to Priya at the meetup' },
   ]);
 });
+
+test('settings default sensibly, persist, and survive reloads', () => {
+  const storage = memoryStorage();
+  const s = createStore({ storage, clock });
+  assert.equal(s.settings.rules.firstFollowUp, 7);
+  s.updateSettings({ rules: { firstFollowUp: 4 }, weeklyGoal: 10 });
+  s.add({ company: 'A', role: 'R' });
+  const again = createStore({ storage, clock });
+  again.load();
+  assert.equal(again.settings.rules.firstFollowUp, 4);
+  assert.equal(again.settings.rules.nextFollowUp, 7, 'other rules keep defaults');
+  assert.equal(again.settings.weeklyGoal, 10);
+  assert.equal(again.apps.length, 1);
+});

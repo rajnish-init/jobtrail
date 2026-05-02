@@ -1,5 +1,5 @@
 import { ghostScore } from './ghost.js';
-import { STATUSES, agenda, stats } from './followup.js';
+import { STATUSES, agenda, stats, DEFAULT_RULES } from './followup.js';
 import { toCsv, fromCsv, toBackup, fromBackup, mergeById, withoutDuplicates } from './io.js';
 import { esc, safeUrl, mailtoLink } from './util.js';
 import { addDays, daysBetween } from './dates.js';
@@ -68,7 +68,7 @@ function renderAgenda() {
   const upcoming = upcomingInterviews(store.apps, today());
   $('#ics').hidden = !upcoming.length;
   $('#ics').textContent = `Add ${upcoming.length === 1 ? 'interview' : `${upcoming.length} interviews`} to calendar`;
-  const items = agenda(store.apps);
+  const items = agenda(store.apps, new Date(), store.settings.rules);
   if (!items.length) {
     $('#agenda').innerHTML = `<li class="empty">${store.apps.length ? 'Nothing needs you today.' : 'Add your first application to get started.'}</li>`;
     return;
@@ -279,7 +279,7 @@ document.addEventListener('click', async (e) => {
     const [id, status] = t.dataset.status.split(':');
     store.setStatus(id, status);
   } else if (t.dataset.copy) {
-    const item = agenda(store.apps).find((x) => x.app.id === t.dataset.copy);
+    const item = agenda(store.apps, new Date(), store.settings.rules).find((x) => x.app.id === t.dataset.copy);
     const tpl = item?.action.template;
     if (!tpl) return;
     try {
@@ -295,6 +295,39 @@ document.addEventListener('change', (e) => {
   const id = e.target.dataset.rowStatus;
   if (!id) return;
   store.setStatus(id, e.target.value);
+});
+
+// ---------- settings ----------
+const settingsForm = $('#settings-form');
+const RULE_KEYS = Object.keys(DEFAULT_RULES);
+
+function fillSettings(s) {
+  for (const k of RULE_KEYS) settingsForm.elements[k].value = s.rules[k];
+  settingsForm.elements.weeklyGoal.value = s.weeklyGoal || 0;
+}
+
+function showDialog(dlg) {
+  if (dlg.showModal) dlg.showModal();
+  else dlg.setAttribute('open', '');
+}
+function hideDialog(dlg) {
+  if (dlg.close) dlg.close();
+  else dlg.removeAttribute('open');
+}
+
+$('#open-settings').addEventListener('click', () => {
+  fillSettings(store.settings);
+  showDialog($('#settings'));
+});
+$('#settings-cancel').addEventListener('click', () => hideDialog($('#settings')));
+$('#settings-reset').addEventListener('click', () => fillSettings({ rules: DEFAULT_RULES, weeklyGoal: 0 }));
+settingsForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const rules = {};
+  for (const k of RULE_KEYS) rules[k] = Math.max(0, Math.round(Number(settingsForm.elements[k].value) || DEFAULT_RULES[k]));
+  store.updateSettings({ rules, weeklyGoal: Math.max(0, Math.round(Number(settingsForm.elements.weeklyGoal.value) || 0)) });
+  hideDialog($('#settings'));
+  toast('Settings saved');
 });
 
 // ---------- import / export ----------

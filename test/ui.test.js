@@ -271,3 +271,14 @@ test('snoozing hides an item from today and can be undone', async () => {
   assert.match(ui.text('#agenda'), /Globex/);
   assert.equal(ui.stored()[0].snoozedUntil, undefined);
 });
+
+test('settings change when follow-ups are suggested', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'a', company: 'Acme', role: 'Dev', status: 'applied', appliedOn: daysAgo(4), followUps: [] }] } });
+  assert.doesNotMatch(ui.text('#agenda'), /Acme/);
+  ui.click('#open-settings');
+  assert.equal(ui.$('#settings-form [name=firstFollowUp]').value, '7');
+  ui.setValue('#settings-form [name=firstFollowUp]', '3');
+  ui.$('#settings-form').dispatchEvent(new ui.window.Event('submit', { cancelable: true }));
+  assert.match(ui.text('#agenda'), /Acme.*No reply 4 days/);
+  assert.equal(JSON.parse(ui.window.localStorage.getItem('jobtrail.apps')).settings.rules.firstFollowUp, 3);
+});

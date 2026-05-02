@@ -2,6 +2,9 @@
 // No DOM access: the UI subscribes to changes and re-renders.
 import { todayISO, addDays } from './dates.js';
 import { migrate, SCHEMA_VERSION } from './migrate.js';
+import { DEFAULT_RULES } from './followup.js';
+
+export const DEFAULT_SETTINGS = { rules: DEFAULT_RULES, weeklyGoal: 0 };
 
 export const KEY = 'jobtrail.apps';
 const RESPONDED = ['screening', 'interviewing', 'offer', 'rejected'];
@@ -78,6 +81,15 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
     },
     find,
     today,
+    get settings() {
+      const s = extra.settings || {};
+      return { ...DEFAULT_SETTINGS, ...s, rules: { ...DEFAULT_RULES, ...(s.rules || {}) } };
+    },
+    updateSettings(patch) {
+      const cur = extra.settings || {};
+      extra = { ...extra, settings: { ...cur, ...patch, rules: { ...(cur.rules || {}), ...(patch.rules || {}) } } };
+      commit({ type: 'settings' });
+    },
     subscribe(fn) {
       listeners.add(fn);
       return () => listeners.delete(fn);

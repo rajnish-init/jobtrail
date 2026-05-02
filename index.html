@@ -17,6 +17,7 @@
       <button id="add" class="primary">+ Add application</button>
       <label class="btn">Import<input type="file" id="import" accept=".csv,.json,text/csv,application/json" hidden></label>
       <button id="export">Export CSV</button>
+      <button id="open-settings" aria-label="Settings" title="Settings">⚙︎</button>
       <button id="backup" title="Everything, including ghost checks: restore it with Import">Backup</button>
     </div>
   </header>
@@ -127,6 +128,32 @@
       </section>
       <div class="dialog-actions">
         <button type="button" id="cancel">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form id="settings-form" method="dialog">
+      <h2 id="settings-title">Settings</h2>
+      <fieldset class="plain">
+        <legend>Follow-up timing (days of silence)</legend>
+        <div class="grid">
+          <label>First follow-up after applying <input name="firstFollowUp" type="number" min="1" max="60" required></label>
+          <label>Next follow-up after that <input name="nextFollowUp" type="number" min="1" max="60" required></label>
+          <label>Follow-ups before giving up <input name="maxFollowUps" type="number" min="0" max="5" required></label>
+          <label>Suggest "ghosted" after <input name="ghostAfter" type="number" min="1" max="120" required></label>
+          <label>Check in after an interview <input name="interviewCheckIn" type="number" min="1" max="30" required></label>
+          <label>Nudge about saved jobs after <input name="staleSaved" type="number" min="1" max="60" required></label>
+        </div>
+      </fieldset>
+      <fieldset class="plain">
+        <legend>Goal</legend>
+        <label>Applications per week (0 = no goal) <input name="weeklyGoal" type="number" min="0" max="200"></label>
+      </fieldset>
+      <div class="dialog-actions">
+        <button type="button" id="settings-reset">Reset to defaults</button>
+        <button type="button" id="settings-cancel">Cancel</button>
         <button type="submit" class="primary">Save</button>
       </div>
     </form>
