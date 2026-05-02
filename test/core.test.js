@@ -163,3 +163,14 @@ test('JSON backup round trip keeps everything, including ghost data', async () =
   assert.equal(merged.updated, 1);
   assert.deepEqual(merged.apps.map((x) => x.company), ['Acme', 'B']);
 });
+
+test('isoDate keeps the calendar day in every time zone', async () => {
+  const { isoDate } = await import('../src/io.js');
+  assert.equal(isoDate('May 1, 2026'), '2026-05-01');
+  assert.equal(isoDate('1 May 2026'), '2026-05-01');
+  assert.equal(isoDate('2026-05-01'), '2026-05-01');
+  assert.equal(isoDate('03/05/2026'), '2026-05-03', 'day first');
+  assert.equal(isoDate('5/13/2026'), '2026-05-13', 'month first when day > 12');
+  assert.equal(isoDate('31/02/2026'), '', 'impossible date');
+  assert.equal(isoDate('soon'), '');
+});

@@ -109,11 +109,27 @@ export function fromCsv(text, newId = () => Math.random().toString(36).slice(2))
   });
 }
 
-function isoDate(s) {
+// Spreadsheet dates: 2026-05-01, 01/05/2026 (day first unless that's impossible),
+// 5/13/2026, "May 1, 2026", "1 May 2026". Returned as the same calendar day: never shifted by
+// time zone (new Date("May 1, 2026").toISOString() is 30 April anywhere east of UTC).
+export function isoDate(s) {
+  s = String(s ?? '').trim();
   if (!s) return '';
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  let m;
+  if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s))) return ymd(+m[1], +m[2], +m[3]);
+  if ((m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/.exec(s))) {
+    let [a, b] = [+m[1], +m[2]];
+    const y = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+    return b > 12 ? ymd(y, a, b) : ymd(y, b, a); // MM/DD only when DD/MM can't be right
+  }
   const d = new Date(s);
-  return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+  return isNaN(d) ? '' : ymd(d.getFullYear(), d.getMonth() + 1, d.getDate());
+}
+
+function ymd(y, mo, d) {
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return '';
+  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
 /** Full-fidelity backup: everything jobtrail knows, including ghost checks and history. */
