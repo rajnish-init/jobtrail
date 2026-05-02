@@ -174,3 +174,12 @@ test('isoDate keeps the calendar day in every time zone', async () => {
   assert.equal(isoDate('31/02/2026'), '', 'impossible date');
   assert.equal(isoDate('soon'), '');
 });
+
+test('CSV import reads location, work mode and contact email', () => {
+  const apps = fromCsv('Company,Role,Location,Remote,Email\nAcme,Dev,Berlin,Hybrid,hr@acme.test\nB,QA,Pune,yes,\nC,PM,NYC,On-site,\n');
+  assert.deepEqual(apps.map((a) => [a.location, a.workMode]), [['Berlin', 'hybrid'], ['Pune', 'remote'], ['NYC', 'onsite']]);
+  assert.equal(apps[0].contactEmail, 'hr@acme.test');
+  const back = fromCsv(toCsv(apps));
+  assert.equal(back[0].workMode, 'hybrid');
+  assert.equal(back[0].contactEmail, 'hr@acme.test');
+});

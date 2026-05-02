@@ -98,6 +98,7 @@ function renderFilter() {
   sel.value = filterValue;
 }
 
+const MODE = { remote: 'Remote', hybrid: 'Hybrid', onsite: 'On-site' };
 let filterValue = 'open';
 const sort = { key: 'applied', dir: 'desc' };
 
@@ -131,7 +132,7 @@ function renderTable() {
       const href = safeUrl(a.url);
       const title = href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(a.role)}</a>` : esc(a.role);
       return `<tr>
-        <td>${title}<div class="co">${esc(a.company)}${a.source ? ' · ' + esc(a.source) : ''}</div></td>
+        <td>${title}<div class="co">${[a.company, a.location, MODE[a.workMode], a.source].filter(Boolean).map(esc).join(' · ')}</div></td>
         <td><select data-row-status="${a.id}" aria-label="Status">${STATUSES.map((s) => `<option ${s === a.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
         <td>${fmt(a.appliedOn)}</td>
         <td><span class="pill ${g.level}" title="${esc(g.reasons.map((r) => r.text).join('\n'))}">${g.level} · ${g.score}</span></td>
@@ -142,6 +143,7 @@ function renderTable() {
 }
 
 // ---------- editor ----------
+const FIELDS = ['company', 'role', 'url', 'source', 'status', 'appliedOn', 'lastContactOn', 'contactName', 'contactEmail', 'location', 'workMode', 'salary', 'notes'];
 const form = $('#form');
 form.elements.status.innerHTML = STATUSES.map((s) => `<option>${s}</option>`).join('');
 
@@ -150,7 +152,7 @@ function openEditor(app) {
   $('#form-title').textContent = app ? 'Edit application' : 'Add application';
   form.reset();
   const a = app || { status: 'applied', appliedOn: today() };
-  for (const k of ['company', 'role', 'url', 'source', 'status', 'appliedOn', 'lastContactOn', 'contactName', 'notes']) {
+  for (const k of FIELDS) {
     form.elements[k].value = a[k] || '';
   }
   const g = a.ghost || {};
@@ -229,7 +231,7 @@ form.addEventListener('submit', (e) => {
   e.preventDefault();
   const el = form.elements;
   const data = {};
-  for (const k of ['company', 'role', 'url', 'source', 'status', 'appliedOn', 'lastContactOn', 'contactName', 'notes']) data[k] = el[k].value.trim();
+  for (const k of FIELDS) data[k] = el[k].value.trim();
   data.ghost = ghostFromForm();
   closeEditor();
   if (editing) store.update(editing, data);

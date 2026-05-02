@@ -64,7 +64,13 @@
         <label>Status <select name="status"></select></label>
         <label>Applied on <input name="appliedOn" type="date"></label>
         <label>Last contact <input name="lastContactOn" type="date"></label>
-        <label>Contact name <input name="contactName" placeholder="Recruiter or hiring manager"></label>
+        <label>Contact name <input name="contactName" placeholder="Recruiter or hiring manager" autocomplete="off"></label>
+        <label>Contact email <input name="contactEmail" type="email" autocomplete="off"></label>
+        <label>Location <input name="location" placeholder="City, or Remote (EU)"></label>
+        <label>Work mode
+          <select name="workMode"><option value="">—</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">On-site</option></select>
+        </label>
+        <label>Salary <input name="salary" placeholder="e.g. £60–70k, ₹25 LPA"></label>
       </div>
       <datalist id="sources"><option>LinkedIn</option><option>Referral</option><option>Company site</option><option>Indeed</option><option>Wellfound</option><option>Recruiter</option></datalist>
 

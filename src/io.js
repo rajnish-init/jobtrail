@@ -23,7 +23,7 @@ export function normalizeStatus(raw) {
   return null;
 }
 
-const FIELDS = ['company', 'role', 'status', 'source', 'url', 'appliedOn', 'respondedOn', 'lastContactOn', 'contactName', 'salary', 'notes'];
+const FIELDS = ['company', 'role', 'status', 'source', 'url', 'appliedOn', 'respondedOn', 'lastContactOn', 'contactName', 'contactEmail', 'location', 'workMode', 'salary', 'notes'];
 
 const q = (v) => {
   const s = v == null ? '' : String(v);
@@ -81,6 +81,9 @@ export function fromCsv(text, newId = () => Math.random().toString(36).slice(2))
     respondedOn: ['respondedon', 'responsedate'],
     lastContactOn: ['lastcontacton', 'lastcontact'],
     contactName: ['contactname', 'contact', 'recruiter'],
+    contactEmail: ['contactemail', 'email', 'recruiteremail'],
+    location: ['location', 'city', 'place'],
+    workMode: ['workmode', 'remote', 'worktype', 'arrangement'],
     salary: ['salary', 'pay', 'compensation'],
     notes: ['notes', 'note', 'comments'],
     followUps: ['followups'],
@@ -102,6 +105,9 @@ export function fromCsv(text, newId = () => Math.random().toString(36).slice(2))
       respondedOn: isoDate(get('respondedOn')),
       lastContactOn: isoDate(get('lastContactOn')),
       contactName: get('contactName'),
+      contactEmail: get('contactEmail'),
+      location: get('location'),
+      workMode: workMode(get('workMode')),
       salary: get('salary'),
       notes: get('notes'),
       followUps: get('followUps').split(/\s+/).filter(Boolean),
@@ -112,6 +118,14 @@ export function fromCsv(text, newId = () => Math.random().toString(36).slice(2))
 // Spreadsheet dates: 2026-05-01, 01/05/2026 (day first unless that's impossible),
 // 5/13/2026, "May 1, 2026", "1 May 2026". Returned as the same calendar day: never shifted by
 // time zone (new Date("May 1, 2026").toISOString() is 30 April anywhere east of UTC).
+function workMode(s) {
+  s = s.toLowerCase();
+  if (/hybrid/.test(s)) return 'hybrid';
+  if (/^(yes|true|remote|wfh|fully remote)/.test(s)) return 'remote';
+  if (/^(no|false|on.?site|office|in.?person)/.test(s)) return 'onsite';
+  return '';
+}
+
 export function isoDate(s) {
   s = String(s ?? '').trim();
   if (!s) return '';

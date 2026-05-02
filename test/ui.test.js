@@ -214,3 +214,18 @@ test('clicking a column header sorts and updates aria-sort', async () => {
   ui.click('th[data-sort="role"] button');
   assert.equal(ui.$('th[data-sort="role"]').getAttribute('aria-sort'), 'descending');
 });
+
+test('editor saves location, work mode, salary and contact email', async () => {
+  const ui = await boot();
+  ui.click('#add');
+  ui.setValue('#form [name=company]', 'Acme');
+  ui.setValue('#form [name=role]', 'Dev');
+  ui.setValue('#form [name=location]', 'Lisbon');
+  ui.setValue('#form [name=workMode]', 'remote', 'change');
+  ui.setValue('#form [name=salary]', '€70k');
+  ui.setValue('#form [name=contactEmail]', 'ana@acme.test');
+  ui.$('#form').dispatchEvent(new ui.window.Event('submit', { cancelable: true }));
+  const [a] = ui.stored();
+  assert.deepEqual([a.location, a.workMode, a.salary, a.contactEmail], ['Lisbon', 'remote', '€70k', 'ana@acme.test']);
+  assert.match(ui.text('#apps .co'), /Acme · Lisbon · Remote/);
+});
