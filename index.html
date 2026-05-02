@@ -82,6 +82,15 @@
       </fieldset>
 
       <label>Notes <textarea name="notes" rows="2"></textarea></label>
+
+      <section id="activity" class="activity" hidden aria-labelledby="activity-title">
+        <h3 id="activity-title">Activity</h3>
+        <div class="note-row">
+          <input id="note-input" placeholder="Log a call, a referral, anything worth remembering" aria-label="New activity note">
+          <button type="button" id="note-add">Add</button>
+        </div>
+        <ol id="timeline"></ol>
+      </section>
       <div class="dialog-actions">
         <button type="button" id="cancel">Cancel</button>
         <button type="submit" class="primary">Save</button>

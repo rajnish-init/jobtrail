@@ -5,6 +5,7 @@ import { esc, safeUrl } from './util.js';
 import { addDays, daysBetween } from './dates.js';
 import { createStore, uid } from './store.js';
 import { toast } from './toast.js';
+import { timeline } from './timeline.js';
 
 const $ = (s) => document.querySelector(s);
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -131,10 +132,36 @@ function openEditor(app) {
   form.elements.recentLayoffs.checked = !!g.recentLayoffs;
   form.elements.hiringManagerNamed.checked = !!g.hiringManagerNamed;
   updateGhostPreview();
+  renderTimeline();
   const dlg = $('#editor');
   if (dlg.showModal) dlg.showModal();
   else dlg.setAttribute('open', '');
 }
+
+function renderTimeline() {
+  const app = editing && store.find(editing);
+  $('#activity').hidden = !app;
+  if (!app) return;
+  $('#timeline').innerHTML = timeline(app)
+    .map((e) => `<li><time datetime="${esc(e.on)}">${fmt(e.on)}</time><span>${esc(e.text)}</span></li>`)
+    .join('');
+}
+
+function addNote() {
+  const input = $('#note-input');
+  if (editing && store.note(editing, input.value)) {
+    input.value = '';
+    renderTimeline();
+  }
+  input.focus();
+}
+$('#note-add').addEventListener('click', addNote);
+$('#note-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault(); // don't submit the whole form
+    addNote();
+  }
+});
 
 function closeEditor() {
   const dlg = $('#editor');

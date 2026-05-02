@@ -167,3 +167,16 @@ test('changes made in another tab show up without a reload', async () => {
   ui.setValue('[data-row-status="a"]', 'screening', 'change');
   assert.deepEqual(ui.stored().map((a) => a.company), ['Acme', 'Globex']);
 });
+
+test('editor shows the activity timeline and adds notes with Enter', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'a', company: 'Acme', role: 'Dev', status: 'applied', appliedOn: daysAgo(3), followUps: [] }] } });
+  ui.click('#add');
+  assert.ok(ui.$('#activity').hidden, 'no timeline for a new application');
+  ui.click('[data-edit="a"]');
+  assert.ok(!ui.$('#activity').hidden);
+  ui.setValue('#note-input', 'Referred by Sam');
+  ui.$('#note-input').dispatchEvent(new ui.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  assert.match(ui.text('#timeline li'), /Referred by Sam/);
+  assert.equal(ui.stored()[0].history.at(-1).text, 'Referred by Sam');
+  assert.ok(ui.$('#editor').open || ui.$('#editor').hasAttribute('open'), 'Enter did not submit/close the editor');
+});
