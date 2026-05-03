@@ -147,8 +147,8 @@ function ymd(y, mo, d) {
 }
 
 /** Full-fidelity backup: everything jobtrail knows, including ghost checks and history. */
-export function toBackup(apps, now = new Date()) {
-  return JSON.stringify({ app: 'jobtrail', version: SCHEMA_VERSION, exportedAt: now.toISOString(), apps }, null, 2) + '\n';
+export function toBackup(apps, now = new Date(), settings = undefined) {
+  return JSON.stringify({ app: 'jobtrail', version: SCHEMA_VERSION, exportedAt: now.toISOString(), settings, apps }, null, 2) + '\n';
 }
 
 export function fromBackup(text) {
@@ -160,6 +160,16 @@ export function fromBackup(text) {
   }
   if (!Array.isArray(data) && data?.app !== 'jobtrail') throw new Error("That doesn't look like a jobtrail backup.");
   return migrate(data).apps;
+}
+
+/** Settings stored in a backup, if any. */
+export function settingsFromBackup(text) {
+  try {
+    const s = JSON.parse(text)?.settings;
+    return s && typeof s === 'object' ? s : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Merge restored apps into the current list: same id replaces, new ids are added. */

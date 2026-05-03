@@ -1,6 +1,6 @@
 import { ghostScore } from './ghost.js';
 import { STATUSES, agenda, stats, DEFAULT_RULES } from './followup.js';
-import { toCsv, fromCsv, toBackup, fromBackup, mergeById, withoutDuplicates } from './io.js';
+import { toCsv, fromCsv, toBackup, fromBackup, settingsFromBackup, mergeById, withoutDuplicates } from './io.js';
 import { esc, safeUrl, mailtoLink } from './util.js';
 import { addDays, daysBetween } from './dates.js';
 import { createStore, uid } from './store.js';
@@ -342,7 +342,7 @@ function download(text, name, type) {
 
 $('#export').addEventListener('click', () => download(toCsv(store.apps), `jobtrail-${today()}.csv`, 'text/csv'));
 $('#ics').addEventListener('click', () => download(interviewsIcs(upcomingInterviews(store.apps, today())), 'jobtrail-interviews.ics', 'text/calendar'));
-$('#backup').addEventListener('click', () => download(toBackup(store.apps), `jobtrail-backup-${today()}.json`, 'application/json'));
+$('#backup').addEventListener('click', () => download(toBackup(store.apps, new Date(), store.settings), `jobtrail-backup-${today()}.json`, 'application/json'));
 
 $('#import').addEventListener('change', async (e) => {
   const file = e.target.files[0];
@@ -352,6 +352,8 @@ $('#import').addEventListener('change', async (e) => {
     const text = await file.text();
     if (/\.json$/i.test(file.name) || /^\s*[[{]/.test(text)) {
       const { apps, added, updated } = mergeById(store.apps, fromBackup(text));
+      const settings = settingsFromBackup(text);
+      if (settings) store.updateSettings(settings);
       store.replaceAll(apps);
       toast(`Restored ${plural(added)}${updated ? `, updated ${updated}` : ''}.`);
     } else {

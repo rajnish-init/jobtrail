@@ -282,3 +282,15 @@ test('settings change when follow-ups are suggested', async () => {
   assert.match(ui.text('#agenda'), /Acme.*No reply 4 days/);
   assert.equal(JSON.parse(ui.window.localStorage.getItem('jobtrail.apps')).settings.rules.firstFollowUp, 3);
 });
+
+test('backups carry settings and restoring applies them', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': { version: 3, apps: [], settings: { rules: { firstFollowUp: 4 }, weeklyGoal: 12 } } } });
+  ui.click('#backup');
+  const text = await ui.lastDownload();
+  assert.equal(JSON.parse(text).settings.weeklyGoal, 12);
+  const fresh = await boot();
+  await fresh.chooseFile('#import', 'b.json', text);
+  const saved = JSON.parse(fresh.window.localStorage.getItem('jobtrail.apps'));
+  assert.equal(saved.settings.rules.firstFollowUp, 4);
+  assert.equal(saved.settings.weeklyGoal, 12);
+});
