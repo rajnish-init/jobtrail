@@ -387,3 +387,26 @@ test('editor lists skills and requirements found in the description', async () =
   assert.deepEqual(chips, ['TypeScript', 'AWS']);
   assert.match(ui.text('#keywords'), /asks for 3\+ years · visa sponsorship offered/);
 });
+
+test('adding a duplicate warns first and saves on the second try', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'a', company: 'Acme Inc', role: 'Data Engineer', status: 'applied', appliedOn: daysAgo(3), followUps: [] }] } });
+  const submit = () => ui.$('#form').dispatchEvent(new ui.window.Event('submit', { cancelable: true }));
+  ui.click('#add');
+  ui.setValue('#form [name=company]', 'acme inc.');
+  ui.setValue('#form [name=role]', 'Data  engineer');
+  submit();
+  assert.equal(ui.stored().length, 1);
+  assert.ok(!ui.$('#dup-warning').hidden);
+  assert.match(ui.text('#dup-warning'), /already have Data Engineer at Acme Inc/);
+  submit();
+  assert.equal(ui.stored().length, 2);
+});
+
+test('editing an application does not warn about itself', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'a', company: 'Acme', role: 'Dev', status: 'applied', appliedOn: daysAgo(3), followUps: [] }] } });
+  ui.click('[data-edit="a"]');
+  ui.setValue('#form [name=notes]', 'updated');
+  ui.$('#form').dispatchEvent(new ui.window.Event('submit', { cancelable: true }));
+  assert.equal(ui.stored()[0].notes, 'updated');
+  assert.ok(ui.$('#dup-warning').hidden);
+});

@@ -145,3 +145,6 @@ fieldset.plain legend { padding: 0 0 6px; font-size: 0.8rem; text-transform: upp
 .kw-label { color: var(--muted); }
 .chip { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--ink); border-radius: 99px; padding: 1px 8px; }
 .kw-req { color: var(--muted); }
+
+.warning { margin: 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--med) 14%, transparent); color: var(--ink); }
+.warning button { margin-left: 6px; }

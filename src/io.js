@@ -187,6 +187,14 @@ export function mergeById(current, incoming) {
 
 const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 /** Same company + role + applied date = same application, however it's capitalised. */
+/** Existing application for the same company and role, if any (ignores dates and case). */
+export function findSimilar(apps, { company, role }, exceptId = null) {
+  const c = norm(company);
+  const r = norm(role);
+  if (!c || !r) return null;
+  return apps.find((a) => a.id !== exceptId && norm(a.company) === c && norm(a.role) === r) || null;
+}
+
 export const dedupeKey = (a) => `${norm(a.company)}|${norm(a.role)}|${a.appliedOn || ''}`;
 
 /** Drop incoming rows that already exist (or repeat within the file). */

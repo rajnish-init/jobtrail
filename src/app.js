@@ -1,6 +1,6 @@
 import { ghostScore } from './ghost.js';
 import { STATUSES, agenda, stats, DEFAULT_RULES } from './followup.js';
-import { toCsv, fromCsv, toBackup, fromBackup, settingsFromBackup, mergeById, withoutDuplicates } from './io.js';
+import { toCsv, fromCsv, toBackup, fromBackup, settingsFromBackup, mergeById, withoutDuplicates, findSimilar } from './io.js';
 import { esc, safeUrl, mailtoLink } from './util.js';
 import { addDays, daysBetween } from './dates.js';
 import { createStore, uid } from './store.js';
@@ -285,6 +285,8 @@ function openEditor(app) {
   editing = app?.id || null;
   $('#form-title').textContent = app ? 'Edit application' : 'Add application';
   form.reset();
+  $('#dup-warning').hidden = true;
+  delete $('#dup-warning').dataset.for;
   const a = app || { status: 'applied', appliedOn: today() };
   for (const k of FIELDS) {
     form.elements[k].value = a[k] || '';
@@ -400,6 +402,15 @@ form.addEventListener('submit', (e) => {
   const data = {};
   for (const k of FIELDS) data[k] = el[k].value.trim();
   data.ghost = ghostFromForm();
+  // Warn once about a likely duplicate; submitting again saves anyway.
+  const similar = findSimilar(store.apps, data, editing);
+  const warn = $('#dup-warning');
+  if (similar && warn.dataset.for !== similar.id) {
+    warn.dataset.for = similar.id;
+    warn.innerHTML = `You already have ${esc(similar.role)} at ${esc(similar.company)} (${esc(similar.status)}). Save again to add it anyway, or <button type="button" class="small" data-edit="${similar.id}">open the existing one</button>.`;
+    warn.hidden = false;
+    return;
+  }
   closeEditor();
   if (editing) store.update(editing, data);
   else store.add(data);
