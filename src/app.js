@@ -53,15 +53,21 @@ function render() {
 
 function renderStats() {
   const s = stats(store.apps);
+  const goal = store.settings.weeklyGoal;
   const cells = [
     [s.sent, 'applications sent'],
-    [s.thisWeek, 'in the last 7 days'],
+    goal ? [`${s.thisWeek}/${goal}`, 'weekly goal (last 7 days)'] : [s.thisWeek, 'in the last 7 days'],
     [pct(s.responseRate), 'got a response'],
     [pct(s.interviewRate), 'reached interview'],
     [pct(s.ghostRate), 'ghosted you'],
     [s.medianDaysToResponse == null ? '—' : `${s.medianDaysToResponse}d`, 'median time to reply'],
   ];
-  $('#stats').innerHTML = cells.map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  $('#stats').innerHTML = cells
+    .map(([v, l], i) => {
+      const bar = i === 1 && goal ? `<progress max="${goal}" value="${Math.min(s.thisWeek, goal)}" aria-label="Weekly goal progress"></progress>` : '';
+      return `<div class="stat${i === 1 && goal && s.thisWeek >= goal ? ' done' : ''}"><b>${esc(v)}</b><span>${l}</span>${bar}</div>`;
+    })
+    .join('');
 }
 
 function renderAgenda() {

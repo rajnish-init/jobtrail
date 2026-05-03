@@ -294,3 +294,14 @@ test('backups carry settings and restoring applies them', async () => {
   assert.equal(saved.settings.rules.firstFollowUp, 4);
   assert.equal(saved.settings.weeklyGoal, 12);
 });
+
+test('weekly goal shows progress in the stats', async () => {
+  const apps = [0, 1, 2].map((i) => ({ id: `a${i}`, company: `C${i}`, role: 'Dev', status: 'applied', appliedOn: daysAgo(i * 3), followUps: [] }));
+  const ui = await boot({ storage: { 'jobtrail.apps': { version: 3, apps, settings: { weeklyGoal: 5 } } } });
+  const tile = ui.$$('.stat')[1];
+  assert.match(tile.textContent, /^3\/5weekly goal/);
+  assert.equal(tile.querySelector('progress').getAttribute('value'), '3');
+  const none = await boot({ storage: { 'jobtrail.apps': apps } });
+  assert.match(none.$$('.stat')[1].textContent, /^3in the last 7 days/);
+  assert.equal(none.$$('.stat progress').length, 0);
+});
