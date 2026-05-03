@@ -107,3 +107,15 @@ test('settings default sensibly, persist, and survive reloads', () => {
   assert.equal(again.settings.weeklyGoal, 10);
   assert.equal(again.apps.length, 1);
 });
+
+test('snapshot + revert undo a change completely', () => {
+  const s = createStore({ storage: memoryStorage(), clock });
+  const a = s.add({ company: 'A', role: 'R', appliedOn: '2026-05-01' });
+  const before = s.snapshot(a.id);
+  s.setStatus(a.id, 'interviewing');
+  s.revert(before);
+  const now = s.find(a.id);
+  assert.equal(now.status, 'applied');
+  assert.equal(now.respondedOn, undefined);
+  assert.equal(now.history.length, 1);
+});

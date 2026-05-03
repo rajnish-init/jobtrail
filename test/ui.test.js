@@ -336,5 +336,8 @@ test('dragging a card to another column changes its status, with undo', async ()
   assert.equal(ui.stored().find((a) => a.id === id).status, 'interviewing');
   assert.ok(ui.$('[data-col="interviewing"]').querySelector(`[data-id="${id}"]`));
   ui.click(ui.$$('#toasts button').find((b) => b.textContent === 'Undo'));
-  assert.equal(ui.stored().find((a) => a.id === id).status, 'applied');
+  const back = ui.stored().find((a) => a.id === id);
+  assert.equal(back.status, 'applied');
+  assert.equal(back.respondedOn, undefined, 'undo also removes the response date the move added');
+  assert.equal(back.history, undefined, 'and the history entry');
 });

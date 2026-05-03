@@ -150,6 +150,19 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
       commit({ type: 'remove', id, removed, index: i });
       return removed;
     },
+    /** Deep copy of one application, for undo. */
+    snapshot(id) {
+      const app = find(id);
+      return app ? JSON.parse(JSON.stringify(app)) : null;
+    },
+    /** Put a snapshot back exactly as it was (undo). */
+    revert(snap) {
+      const i = apps.findIndex((a) => a.id === snap.id);
+      if (i < 0) return null;
+      apps[i] = snap;
+      commit({ type: 'update', id: snap.id });
+      return snap;
+    },
     restore(app, index = apps.length) {
       apps.splice(Math.min(index, apps.length), 0, app);
       commit({ type: 'add', id: app.id });

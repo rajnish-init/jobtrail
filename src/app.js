@@ -195,9 +195,9 @@ boardEl.addEventListener('drop', (e) => {
   e.preventDefault();
   const app = store.find(id);
   if (app && app.status !== col.dataset.col) {
-    const from = app.status;
+    const before = store.snapshot(id);
     store.setStatus(id, col.dataset.col);
-    toast(`Moved ${app.role} to ${col.dataset.col}`, { action: { label: 'Undo', run: () => store.setStatus(id, from) } });
+    toast(`Moved ${app.role} to ${col.dataset.col}`, { action: { label: 'Undo', run: () => store.revert(before) } });
   }
 });
 
@@ -356,8 +356,9 @@ document.addEventListener('click', async (e) => {
     const removed = store.remove(t.dataset.del);
     if (removed) toast(`Deleted ${removed.role} at ${removed.company}`, { action: { label: 'Undo', run: () => store.restore(removed, i) } });
   } else if (t.dataset.snooze) {
+    const before = store.snapshot(t.dataset.snooze);
     const app = store.snooze(t.dataset.snooze, 3);
-    toast(`Snoozed ${app.role} at ${app.company} for 3 days`, { action: { label: 'Undo', run: () => store.snooze(app.id, 0) } });
+    toast(`Snoozed ${app.role} at ${app.company} for 3 days`, { action: { label: 'Undo', run: () => store.revert(before) } });
   } else if (t.dataset.followed) {
     store.followUp(t.dataset.followed);
   } else if (t.dataset.status) {
