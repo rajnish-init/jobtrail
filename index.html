@@ -40,8 +40,13 @@
         <select id="filter" aria-label="Filter by status">
           <option value="open">Open</option>
         </select>
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" id="view-table" aria-pressed="true">Table</button>
+          <button type="button" id="view-board" aria-pressed="false">Board</button>
+        </div>
       </div>
-      <div class="table-wrap">
+      <div id="board" class="board" hidden></div>
+      <div class="table-wrap" id="table-view">
         <table>
           <caption class="sr-only">Your applications. Column headers sort the table.</caption>
           <thead><tr>

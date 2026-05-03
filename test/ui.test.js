@@ -305,3 +305,19 @@ test('weekly goal shows progress in the stats', async () => {
   assert.match(none.$$('.stat')[1].textContent, /^3in the last 7 days/);
   assert.equal(none.$$('.stat progress').length, 0);
 });
+
+test('board view shows a column per stage and moves cards on status change', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  ui.click('#view-board');
+  assert.ok(ui.$('#table-view').hidden);
+  assert.equal(ui.$('#view-board').getAttribute('aria-pressed'), 'true');
+  const col = (k) => ui.$(`[data-col="${k}"]`);
+  assert.match(col('applied').textContent, /Globex/);
+  assert.match(col('closed').textContent, /Umbrella/);
+  const sel = col('applied').querySelector('[data-row-status]');
+  const id = sel.dataset.rowStatus;
+  ui.setValue(sel, 'screening', 'change');
+  assert.ok(col('screening').querySelector(`[data-id="${id}"]`));
+  ui.setValue('#search', 'hooli');
+  assert.equal(ui.$$('.job-card').length, 1);
+});

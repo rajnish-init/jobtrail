@@ -42,3 +42,17 @@ test('sortApps by each column with a stable newest-first tiebreak', async () => 
   assert.equal(names({ key: 'ghost', dir: 'desc', scoreOf: (a) => a.s }), 'acb');
   assert.equal(list[0].role, 'b', 'does not mutate input');
 });
+
+test('stageSince prefers history, then response date, then applied date', async () => {
+  const { stageSince } = await import('../src/view.js');
+  assert.equal(stageSince({ status: 'interviewing', history: [{ on: '2026-05-01', type: 'created', to: 'applied' }, { on: '2026-05-09', type: 'status', to: 'interviewing' }] }), '2026-05-09');
+  assert.equal(stageSince({ status: 'screening', respondedOn: '2026-05-05', appliedOn: '2026-05-01' }), '2026-05-05');
+  assert.equal(stageSince({ status: 'applied', appliedOn: '2026-05-01' }), '2026-05-01');
+});
+
+test('boardColumns groups open stages and lumps closed ones together', async () => {
+  const { boardColumns } = await import('../src/view.js');
+  const cols = boardColumns([{ status: 'saved' }, { status: 'offer' }, { status: 'ghosted' }, { status: 'rejected' }]);
+  assert.deepEqual(Object.keys(cols), ['saved', 'applied', 'screening', 'interviewing', 'offer', 'closed']);
+  assert.equal(cols.closed.length, 2);
+});

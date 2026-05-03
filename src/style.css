@@ -109,3 +109,16 @@ fieldset.plain legend { padding: 0 0 6px; font-size: 0.8rem; text-transform: upp
 
 .stat progress { display: block; width: 100%; height: 6px; margin-top: 6px; accent-color: var(--accent); }
 .stat.done b::after { content: " ✓"; color: var(--low); }
+
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 6px 12px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(190px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 6px; margin-top: 8px; }
+.col { background: var(--bg); border-radius: 10px; padding: 8px; min-height: 120px; }
+.col h3 { margin: 2px 4px 8px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); display: flex; justify-content: space-between; }
+.job-card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
+.job-card h4 { margin: 0; font-size: 0.95rem; }
+.job-card .meta { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 0.8rem; }
+.job-card select { font-size: 0.8rem; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); }
+.linkish { all: unset; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); }
+.linkish:focus-visible { outline: 2px solid var(--accent); }

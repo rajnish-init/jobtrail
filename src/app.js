@@ -6,7 +6,8 @@ import { addDays, daysBetween } from './dates.js';
 import { createStore, uid } from './store.js';
 import { toast } from './toast.js';
 import { timeline } from './timeline.js';
-import { filterApps, groupCounts, sortApps } from './view.js';
+import { filterApps, groupCounts, sortApps, boardColumns, stageSince } from './view.js';
+import { daysBetween as daysSince } from './dates.js';
 import { upcomingInterviews, interviewsIcs } from './ics.js';
 
 const $ = (s) => document.querySelector(s);
@@ -126,8 +127,50 @@ document.querySelector('thead').addEventListener('click', (e) => {
   renderTable();
 });
 
+let view = 'table';
+
+function setView(v) {
+  view = v;
+  $('#view-table').setAttribute('aria-pressed', String(v === 'table'));
+  $('#view-board').setAttribute('aria-pressed', String(v === 'board'));
+  $('#table-view').hidden = v !== 'table';
+  $('#board').hidden = v !== 'board';
+  renderTable();
+}
+$('#view-table').addEventListener('click', () => setView('table'));
+$('#view-board').addEventListener('click', () => setView('board'));
+
+const TITLE = (s) => s[0].toUpperCase() + s.slice(1);
+
+function card(a) {
+  const g = ghostOf(a);
+  const since = stageSince(a);
+  const days = since ? daysSince(since, today()) : null;
+  return `<article class="job-card" data-id="${a.id}">
+    <h4><button type="button" class="linkish" data-edit="${a.id}">${esc(a.role)}</button></h4>
+    <div class="co">${esc(a.company)}</div>
+    <div class="meta">${days != null ? `<span title="Days in this stage">${days}d</span>` : ''}<span class="pill ${g.level}">${g.level}</span></div>
+    <label class="sr-only" for="st-${a.id}">Status for ${esc(a.role)} at ${esc(a.company)}</label>
+    <select id="st-${a.id}" data-row-status="${a.id}">${STATUSES.map((s) => `<option value="${s}" ${s === a.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
+  </article>`;
+}
+
+function renderBoard(list) {
+  const cols = boardColumns(list);
+  $('#board').innerHTML = Object.entries(cols)
+    .map(([k, items]) => `<section class="col" data-col="${k}" aria-label="${TITLE(k)}, ${items.length}">
+      <h3>${TITLE(k)} <span class="count">${items.length}</span></h3>
+      ${items.map(card).join('') || '<p class="empty">—</p>'}
+    </section>`)
+    .join('');
+}
+
 function renderTable() {
   renderFilter();
+  if (view === 'board') {
+    // The board shows every stage, so it ignores the open/closed filter but honours search.
+    return renderBoard(sortApps(filterApps(store.apps, { group: 'all', query: $('#search').value }), sort));
+  }
   const f = filterValue;
   const query = $('#search').value;
   const rows = sortApps(filterApps(store.apps, { group: f, query }), { ...sort, scoreOf: (a) => ghostOf(a).score });

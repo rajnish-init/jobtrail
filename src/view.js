@@ -37,6 +37,23 @@ export function groupCounts(apps) {
   return c;
 }
 
+/** Date the application entered its current status. */
+export function stageSince(app) {
+  const h = (app.history || []).filter((e) => (e.type === 'status' || e.type === 'created') && e.to === app.status);
+  if (h.length) return h[h.length - 1].on;
+  if (['screening', 'interviewing', 'offer', 'rejected'].includes(app.status) && app.respondedOn) return app.respondedOn;
+  return app.appliedOn || app.savedOn || '';
+}
+
+export const BOARD_COLUMNS = ['saved', 'applied', 'screening', 'interviewing', 'offer'];
+
+/** Group for the board: one column per open stage, plus everything closed. */
+export function boardColumns(apps) {
+  const cols = Object.fromEntries([...BOARD_COLUMNS, 'closed'].map((k) => [k, []]));
+  for (const a of apps) (BOARD_COLUMNS.includes(a.status) ? cols[a.status] : cols.closed).push(a);
+  return cols;
+}
+
 const dateOf = (a) => a.appliedOn || a.savedOn || '';
 
 /**
