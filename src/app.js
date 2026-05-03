@@ -48,6 +48,7 @@ const ghostOf = (a) => ghostScore(a.ghost || {}, today());
 
 function render() {
   renderStats();
+  renderInsights();
   renderAgenda();
   renderTable();
 }
@@ -69,6 +70,24 @@ function renderStats() {
       return `<div class="stat${i === 1 && goal && s.thisWeek >= goal ? ' done' : ''}"><b>${esc(v)}</b><span>${l}</span>${bar}</div>`;
     })
     .join('');
+}
+
+function renderInsights() {
+  const s = stats(store.apps);
+  const f = s.funnel;
+  const rows = [['Applied', f.sent], ['Got a reply', f.responded], ['Interviewed', f.interviews], ['Offer', f.offers]];
+  $('#funnel').innerHTML = rows
+    .map(([label, n]) => {
+      const p = f.sent ? n / f.sent : 0;
+      return `<tr><th scope="row">${label}</th><td class="num">${n}</td><td class="bar-cell"><span class="bar" style="width:${Math.round(p * 100)}%"></span><span class="pct">${pct(p)}</span></td></tr>`;
+    })
+    .join('');
+  const src = Object.entries(s.bySource).sort((a, b) => b[1].sent - a[1].sent);
+  $('#sources').innerHTML = src.length
+    ? src
+        .map(([name, v]) => `<tr><th scope="row">${esc(name[0].toUpperCase() + name.slice(1))}</th><td class="num">${v.sent}</td><td class="num">${pct(v.responded / v.sent)}</td><td class="num">${pct((v.interviews || 0) / v.sent)}</td></tr>`)
+        .join('')
+    : '<tr><td colspan="4" class="empty">Add a source to your applications to compare them.</td></tr>';
 }
 
 function renderAgenda() {
@@ -135,7 +154,7 @@ function savePrefs() {
 let filterValue = typeof prefs.filter === 'string' ? prefs.filter : 'open';
 const sort = { key: 'applied', dir: 'desc', ...(prefs.sort || {}) };
 
-document.querySelector('thead').addEventListener('click', (e) => {
+document.querySelector('#table-view thead').addEventListener('click', (e) => {
   const th = e.target.closest('th[data-sort]');
   if (!th) return;
   const key = th.dataset.sort;
@@ -230,7 +249,7 @@ function renderTable() {
   const f = filterValue;
   const query = $('#search').value;
   const rows = sortApps(filterApps(store.apps, { group: f, query }), { ...sort, scoreOf: (a) => ghostOf(a).score });
-  for (const th of document.querySelectorAll('th[data-sort]')) {
+  for (const th of document.querySelectorAll('#table-view th[data-sort]')) {
     if (th.dataset.sort === sort.key) th.setAttribute('aria-sort', sort.dir === 'asc' ? 'ascending' : 'descending');
     else th.removeAttribute('aria-sort');
   }

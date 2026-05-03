@@ -25,6 +25,24 @@
   <main>
     <section class="stats" id="stats" aria-label="Pipeline stats"></section>
 
+    <details class="card insights" id="insights">
+      <summary><h2>Insights</h2></summary>
+      <div class="insights-grid">
+        <div>
+          <h3>Funnel</h3>
+          <table class="funnel"><caption class="sr-only">How many applications reached each stage</caption><tbody id="funnel"></tbody></table>
+        </div>
+        <div>
+          <h3>By source</h3>
+          <table class="sources">
+            <caption class="sr-only">Response and interview rates by where you applied</caption>
+            <thead><tr><th scope="col">Source</th><th scope="col">Sent</th><th scope="col">Replied</th><th scope="col">Interviews</th></tr></thead>
+            <tbody id="sources"></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
     <section class="card">
       <div class="row">
         <h2>Today</h2>

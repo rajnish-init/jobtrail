@@ -356,3 +356,14 @@ test('view, filter and sort preferences are remembered', async () => {
   const stale = await boot({ storage: { 'jobtrail.prefs': '{"filter":"nonsense"}' } });
   assert.equal(stale.$('#filter').value, 'open');
 });
+
+test('insights show the funnel and per-source rates', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  const cells = (r) => [...r.cells].map((c) => ui.text(c)).join(' ');
+  const funnel = ui.$$('#funnel tr').map(cells);
+  assert.equal(funnel[0], 'Applied 4 100%');
+  assert.match(funnel[2], /^Interviewed 1 25%/);
+  const sources = ui.$$('#sources tr').map(cells);
+  assert.deepEqual(sources[0], 'Linkedin 2 0% 0%');
+  assert.ok(sources.includes('Referral 1 100% 100%'));
+});

@@ -128,12 +128,14 @@ export function stats(apps, today = new Date()) {
   const ghosted = sent.filter((a) => a.status === 'ghosted');
   const responseDays = responded.filter((a) => a.respondedOn).map((a) => daysBetween(a.appliedOn, a.respondedOn));
 
+  const offers = sent.filter((a) => reached(a, 'offer'));
   const bySource = {};
   for (const a of sent) {
-    const s = (a.source || 'other').toLowerCase();
+    const s = (a.source || 'other').trim().toLowerCase() || 'other';
     bySource[s] ??= { sent: 0, responded: 0 };
     bySource[s].sent++;
     if (responded.includes(a)) bySource[s].responded++;
+    if (interviews.includes(a)) bySource[s].interviews = (bySource[s].interviews || 0) + 1;
   }
 
   const weekAgo = addDays(todayISO(today), -6);
@@ -144,6 +146,7 @@ export function stats(apps, today = new Date()) {
     interviewRate: sent.length ? interviews.length / sent.length : 0,
     ghostRate: sent.length ? ghosted.length / sent.length : 0,
     medianDaysToResponse: median(responseDays),
+    funnel: { sent: sent.length, responded: responded.length, interviews: interviews.length, offers: offers.length },
     bySource,
   };
 }

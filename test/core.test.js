@@ -145,8 +145,9 @@ test('stats: response rate, median time and by-source breakdown', () => {
   assert.equal(s.interviewRate, 0.25);
   assert.equal(s.ghostRate, 0.25);
   assert.equal(s.medianDaysToResponse, 7);
-  assert.deepEqual(s.bySource.referral, { sent: 1, responded: 1 });
+  assert.deepEqual(s.bySource.referral, { sent: 1, responded: 1, interviews: 1 });
   assert.deepEqual(s.bySource.linkedin, { sent: 3, responded: 1 });
+  assert.deepEqual(s.funnel, { sent: 4, responded: 2, interviews: 1, offers: 0 });
 });
 
 test('stats: an interview followed by a rejection still counts as an interview', () => {
