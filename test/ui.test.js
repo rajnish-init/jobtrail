@@ -367,3 +367,14 @@ test('insights show the funnel and per-source rates', async () => {
   assert.deepEqual(sources[0], 'LinkedIn 2 0% 0%');
   assert.ok(sources.includes('Referral 1 100% 100%'));
 });
+
+test('pasting a job link fills empty company and source fields', async () => {
+  const ui = await boot();
+  ui.click('#add');
+  ui.setValue('#form [name=url]', 'https://jobs.lever.co/acme-labs/123', 'change');
+  assert.equal(ui.$('#form [name=company]').value, 'Acme Labs');
+  assert.equal(ui.$('#form [name=source]').value, 'Company site');
+  ui.setValue('#form [name=company]', 'Typed by me');
+  ui.setValue('#form [name=url]', 'https://jobs.lever.co/other/1', 'change');
+  assert.equal(ui.$('#form [name=company]').value, 'Typed by me', 'never overwrites what you typed');
+});

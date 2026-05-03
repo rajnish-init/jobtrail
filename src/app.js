@@ -9,6 +9,7 @@ import { timeline } from './timeline.js';
 import { filterApps, groupCounts, sortApps, boardColumns, stageSince } from './view.js';
 import { daysBetween as daysSince } from './dates.js';
 import { upcomingInterviews, interviewsIcs } from './ics.js';
+import { fromJobUrl } from './autofill.js';
 
 const $ = (s) => document.querySelector(s);
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -308,6 +309,19 @@ function syncStatusFields() {
   for (const label of form.querySelectorAll('[data-for]')) label.hidden = !label.dataset.for.split(' ').includes(status);
 }
 form.elements.status.addEventListener('change', syncStatusFields);
+
+// Pasting a job link fills company and source if they're still empty.
+form.elements.url.addEventListener('change', () => {
+  const guess = fromJobUrl(form.elements.url.value.trim());
+  const filled = [];
+  for (const k of ['company', 'source']) {
+    if (guess[k] && !form.elements[k].value.trim()) {
+      form.elements[k].value = guess[k];
+      filled.push(k);
+    }
+  }
+  if (filled.length) toast(`Filled in ${filled.join(' and ')} from the link. Check it's right.`);
+});
 
 function renderTimeline() {
   const app = editing && store.find(editing);
