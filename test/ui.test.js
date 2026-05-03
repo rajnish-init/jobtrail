@@ -410,3 +410,19 @@ test('editing an application does not warn about itself', async () => {
   assert.equal(ui.stored()[0].notes, 'updated');
   assert.ok(ui.$('#dup-warning').hidden);
 });
+
+test('job links without https:// are accepted and normalised; junk is rejected', async () => {
+  const ui = await boot();
+  const submit = () => ui.$('#form').dispatchEvent(new ui.window.Event('submit', { cancelable: true }));
+  ui.click('#add');
+  ui.setValue('#form [name=company]', 'Acme');
+  ui.setValue('#form [name=role]', 'Dev');
+  ui.setValue('#form [name=url]', 'javascript:alert(1)');
+  submit();
+  assert.equal(ui.stored(), undefined, 'not saved');
+  assert.match(ui.$('#form [name=url]').validationMessage, /web link/);
+  ui.setValue('#form [name=url]', 'linkedin.com/jobs/view/42');
+  assert.equal(ui.$('#form [name=url]').validationMessage, '');
+  submit();
+  assert.equal(ui.stored()[0].url, 'https://linkedin.com/jobs/view/42');
+});

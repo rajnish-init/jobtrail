@@ -314,6 +314,7 @@ function syncStatusFields() {
 form.elements.status.addEventListener('change', syncStatusFields);
 
 // Pasting a job link fills company and source if they're still empty.
+form.elements.url.addEventListener('input', () => form.elements.url.setCustomValidity(''));
 form.elements.url.addEventListener('change', () => {
   const guess = fromJobUrl(form.elements.url.value.trim());
   const filled = [];
@@ -401,6 +402,15 @@ form.addEventListener('submit', (e) => {
   const el = form.elements;
   const data = {};
   for (const k of FIELDS) data[k] = el[k].value.trim();
+  if (data.url) {
+    const clean = safeUrl(data.url);
+    if (!clean) {
+      el.url.setCustomValidity('That doesn\'t look like a web link.');
+      el.url.reportValidity?.();
+      return;
+    }
+    data.url = clean;
+  }
   data.ghost = ghostFromForm();
   // Warn once about a likely duplicate; submitting again saves anyway.
   const similar = findSimilar(store.apps, data, editing);
