@@ -426,3 +426,15 @@ test('job links without https:// are accepted and normalised; junk is rejected',
   submit();
   assert.equal(ui.stored()[0].url, 'https://linkedin.com/jobs/view/42');
 });
+
+test('applied and last-contact dates cannot be in the future', async () => {
+  const ui = await boot();
+  ui.click('#add');
+  const applied = ui.$('#form [name=appliedOn]');
+  assert.equal(applied.max, daysAgo(0));
+  applied.value = daysAgo(-3);
+  assert.equal(applied.checkValidity(), false);
+  applied.value = daysAgo(1);
+  assert.equal(applied.checkValidity(), true);
+  assert.equal(ui.$('#form [name=lastContactOn]').max, daysAgo(0));
+});

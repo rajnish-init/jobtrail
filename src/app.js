@@ -287,6 +287,8 @@ function openEditor(app) {
   form.reset();
   $('#dup-warning').hidden = true;
   delete $('#dup-warning').dataset.for;
+  // Things that already happened can't be in the future (a typo there breaks every day count).
+  for (const k of ['appliedOn', 'lastContactOn']) form.elements[k].max = today();
   const a = app || { status: 'applied', appliedOn: today() };
   for (const k of FIELDS) {
     form.elements[k].value = a[k] || '';
