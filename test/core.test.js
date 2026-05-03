@@ -147,6 +147,7 @@ test('stats: response rate, median time and by-source breakdown', () => {
   assert.equal(s.medianDaysToResponse, 7);
   assert.deepEqual(s.bySource.referral, { sent: 1, responded: 1, interviews: 1 });
   assert.deepEqual(s.bySource.linkedin, { sent: 3, responded: 1 });
+  assert.equal(s.sourceLabels.linkedin, 'LinkedIn');
   assert.deepEqual(s.funnel, { sent: 4, responded: 2, interviews: 1, offers: 0 });
 });
 

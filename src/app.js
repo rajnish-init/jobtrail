@@ -85,7 +85,7 @@ function renderInsights() {
   const src = Object.entries(s.bySource).sort((a, b) => b[1].sent - a[1].sent);
   $('#sources').innerHTML = src.length
     ? src
-        .map(([name, v]) => `<tr><th scope="row">${esc(name[0].toUpperCase() + name.slice(1))}</th><td class="num">${v.sent}</td><td class="num">${pct(v.responded / v.sent)}</td><td class="num">${pct((v.interviews || 0) / v.sent)}</td></tr>`)
+        .map(([name, v]) => `<tr><th scope="row">${esc(s.sourceLabels[name] || name)}</th><td class="num">${v.sent}</td><td class="num">${pct(v.responded / v.sent)}</td><td class="num">${pct((v.interviews || 0) / v.sent)}</td></tr>`)
         .join('')
     : '<tr><td colspan="4" class="empty">Add a source to your applications to compare them.</td></tr>';
 }

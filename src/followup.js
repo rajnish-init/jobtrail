@@ -130,9 +130,12 @@ export function stats(apps, today = new Date()) {
 
   const offers = sent.filter((a) => reached(a, 'offer'));
   const bySource = {};
+  const labels = {};
   for (const a of sent) {
     const s = (a.source || 'other').trim().toLowerCase() || 'other';
+    // Group case-insensitively, but label with the spelling the user typed first.
     bySource[s] ??= { sent: 0, responded: 0 };
+    if (!labels[s]) labels[s] = (a.source || '').trim() || 'Other';
     bySource[s].sent++;
     if (responded.includes(a)) bySource[s].responded++;
     if (interviews.includes(a)) bySource[s].interviews = (bySource[s].interviews || 0) + 1;
@@ -148,6 +151,7 @@ export function stats(apps, today = new Date()) {
     medianDaysToResponse: median(responseDays),
     funnel: { sent: sent.length, responded: responded.length, interviews: interviews.length, offers: offers.length },
     bySource,
+    sourceLabels: labels,
   };
 }
 
