@@ -112,10 +112,19 @@ export function followUpEmail(kind, app) {
 }
 
 /** Pipeline stats so you can see what's working. */
+/** Did this application ever reach `stage`? Uses history, so a later rejection doesn't erase it. */
+export function reached(app, stage) {
+  const order = ['screening', 'interviewing', 'offer'];
+  const at = order.indexOf(stage);
+  if (order.indexOf(app.status) >= at) return true;
+  if (stage === 'interviewing' && (app.interviewed || app.nextInterview)) return true;
+  return (app.history || []).some((e) => order.indexOf(e.to) >= at);
+}
+
 export function stats(apps, today = new Date()) {
   const sent = apps.filter((a) => a.appliedOn);
   const responded = sent.filter((a) => a.respondedOn || ['screening', 'interviewing', 'offer', 'rejected'].includes(a.status));
-  const interviews = sent.filter((a) => ['interviewing', 'offer'].includes(a.status) || a.interviewed);
+  const interviews = sent.filter((a) => reached(a, 'interviewing'));
   const ghosted = sent.filter((a) => a.status === 'ghosted');
   const responseDays = responded.filter((a) => a.respondedOn).map((a) => daysBetween(a.appliedOn, a.respondedOn));
 

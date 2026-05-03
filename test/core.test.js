@@ -149,6 +149,14 @@ test('stats: response rate, median time and by-source breakdown', () => {
   assert.deepEqual(s.bySource.linkedin, { sent: 3, responded: 1 });
 });
 
+test('stats: an interview followed by a rejection still counts as an interview', () => {
+  const s = stats([
+    { status: 'rejected', appliedOn: daysAgo(30), respondedOn: daysAgo(25), history: [{ on: daysAgo(20), type: 'status', from: 'screening', to: 'interviewing' }, { on: daysAgo(10), type: 'status', from: 'interviewing', to: 'rejected' }] },
+    { status: 'rejected', appliedOn: daysAgo(30), respondedOn: daysAgo(25) },
+  ], TODAY);
+  assert.equal(s.interviewRate, 0.5);
+});
+
 test('daysBetween ignores time of day', () => {
   assert.equal(daysBetween('2026-05-01T23:59:00Z', '2026-05-02T00:01:00Z'), 1);
 });
