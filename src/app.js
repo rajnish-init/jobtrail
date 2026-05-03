@@ -146,7 +146,7 @@ function card(a) {
   const g = ghostOf(a);
   const since = stageSince(a);
   const days = since ? daysSince(since, today()) : null;
-  return `<article class="job-card" data-id="${a.id}">
+  return `<article class="job-card" data-id="${a.id}" draggable="true">
     <h4><button type="button" class="linkish" data-edit="${a.id}">${esc(a.role)}</button></h4>
     <div class="co">${esc(a.company)}</div>
     <div class="meta">${days != null ? `<span title="Days in this stage">${days}d</span>` : ''}<span class="pill ${g.level}">${g.level}</span></div>
@@ -164,6 +164,42 @@ function renderBoard(list) {
     </section>`)
     .join('');
 }
+
+// Drag and drop between open stages. The status menu on each card is the keyboard equivalent.
+let dragging = null;
+const boardEl = $('#board');
+boardEl.addEventListener('dragstart', (e) => {
+  const c = e.target.closest?.('.job-card');
+  if (!c) return;
+  dragging = c.dataset.id;
+  c.classList.add('dragging');
+  e.dataTransfer?.setData('text/plain', dragging);
+  if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+});
+boardEl.addEventListener('dragend', () => {
+  dragging = null;
+  for (const el of boardEl.querySelectorAll('.dragging, .drop-target')) el.classList.remove('dragging', 'drop-target');
+});
+boardEl.addEventListener('dragover', (e) => {
+  const col = e.target.closest?.('.col');
+  if (!col || col.dataset.col === 'closed' || !dragging) return;
+  e.preventDefault(); // allow drop
+  for (const el of boardEl.querySelectorAll('.drop-target')) if (el !== col) el.classList.remove('drop-target');
+  col.classList.add('drop-target');
+});
+boardEl.addEventListener('drop', (e) => {
+  const col = e.target.closest?.('.col');
+  const id = e.dataTransfer?.getData('text/plain') || dragging;
+  dragging = null;
+  if (!col || !id || col.dataset.col === 'closed') return;
+  e.preventDefault();
+  const app = store.find(id);
+  if (app && app.status !== col.dataset.col) {
+    const from = app.status;
+    store.setStatus(id, col.dataset.col);
+    toast(`Moved ${app.role} to ${col.dataset.col}`, { action: { label: 'Undo', run: () => store.setStatus(id, from) } });
+  }
+});
 
 function renderTable() {
   renderFilter();

@@ -321,3 +321,20 @@ test('board view shows a column per stage and moves cards on status change', asy
   ui.setValue('#search', 'hooli');
   assert.equal(ui.$$('.job-card').length, 1);
 });
+
+test('dragging a card to another column changes its status, with undo', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  ui.click('#view-board');
+  const cardEl = ui.$$('.job-card').find((c) => c.textContent.includes('Globex'));
+  const id = cardEl.dataset.id;
+  const fire = (el, type) => el.dispatchEvent(new ui.window.Event(type, { bubbles: true, cancelable: true }));
+  fire(cardEl, 'dragstart');
+  const target = ui.$('[data-col="interviewing"]');
+  fire(target, 'dragover');
+  assert.ok(target.classList.contains('drop-target'));
+  fire(target, 'drop');
+  assert.equal(ui.stored().find((a) => a.id === id).status, 'interviewing');
+  assert.ok(ui.$('[data-col="interviewing"]').querySelector(`[data-id="${id}"]`));
+  ui.click(ui.$$('#toasts button').find((b) => b.textContent === 'Undo'));
+  assert.equal(ui.stored().find((a) => a.id === id).status, 'applied');
+});
