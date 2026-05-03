@@ -10,6 +10,7 @@ import { filterApps, groupCounts, sortApps, boardColumns, stageSince } from './v
 import { daysBetween as daysSince } from './dates.js';
 import { upcomingInterviews, interviewsIcs } from './ics.js';
 import { fromJobUrl } from './autofill.js';
+import { extractKeywords } from './keywords.js';
 
 const $ = (s) => document.querySelector(s);
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -369,7 +370,19 @@ function ghostFromForm() {
   };
 }
 
+function renderKeywords() {
+  const k = extractKeywords(form.elements.description.value);
+  const bits = [];
+  if (k.years != null) bits.push(`asks for ${k.years}+ years`);
+  if (k.degree) bits.push('mentions a degree');
+  if (k.visa) bits.push(`visa sponsorship ${k.visa}`);
+  $('#keywords').innerHTML = k.skills.length || bits.length
+    ? `<span class="kw-label">Mentions:</span> ${k.skills.map((s) => `<span class="chip">${esc(s)}</span>`).join(' ')}${bits.length ? ` <span class="kw-req">${esc(bits.join(' · '))}</span>` : ''}`
+    : '';
+}
+
 function updateGhostPreview() {
+  renderKeywords();
   const g = ghostScore(ghostFromForm(), today());
   const pill = $('#ghost-live');
   pill.className = `pill ${g.level}`;

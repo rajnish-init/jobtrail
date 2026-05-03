@@ -378,3 +378,12 @@ test('pasting a job link fills empty company and source fields', async () => {
   ui.setValue('#form [name=url]', 'https://jobs.lever.co/other/1', 'change');
   assert.equal(ui.$('#form [name=company]').value, 'Typed by me', 'never overwrites what you typed');
 });
+
+test('editor lists skills and requirements found in the description', async () => {
+  const ui = await boot();
+  ui.click('#add');
+  ui.setValue('#form [name=description]', 'Need 3+ years of TypeScript and AWS. We will sponsor visas: visa sponsorship available.');
+  const chips = ui.$$('#keywords .chip').map((c) => c.textContent);
+  assert.deepEqual(chips, ['TypeScript', 'AWS']);
+  assert.match(ui.text('#keywords'), /asks for 3\+ years · visa sponsorship offered/);
+});

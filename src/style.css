@@ -139,3 +139,9 @@ fieldset.plain legend { padding: 0 0 6px; font-size: 0.8rem; text-transform: upp
 .bar-cell { width: 55%; position: relative; }
 .bar { display: inline-block; height: 10px; background: var(--accent); border-radius: 5px; vertical-align: middle; min-width: 2px; }
 .pct { margin-left: 8px; color: var(--muted); font-size: 0.85rem; }
+
+.keywords { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.85rem; }
+.keywords:empty { display: none; }
+.kw-label { color: var(--muted); }
+.chip { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--ink); border-radius: 99px; padding: 1px 8px; }
+.kw-req { color: var(--muted); }
