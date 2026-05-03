@@ -111,11 +111,29 @@ function renderFilter() {
     opt('open', 'Open') + opt('all', 'All') + opt('closed', 'Closed') +
     `<optgroup label="By status">${STATUSES.map((st) => opt(st, st[0].toUpperCase() + st.slice(1))).join('')}</optgroup>`;
   sel.value = filterValue;
+  if (sel.value !== filterValue) sel.value = filterValue = 'open'; // stale preference
 }
 
 const MODE = { remote: 'Remote', hybrid: 'Hybrid', onsite: 'On-site' };
-let filterValue = 'open';
-const sort = { key: 'applied', dir: 'desc' };
+// View preferences are per browser (not part of your data or backups).
+const PREFS = 'jobtrail.prefs';
+const prefs = (() => {
+  try {
+    return JSON.parse(window.localStorage.getItem(PREFS)) || {};
+  } catch {
+    return {};
+  }
+})();
+function savePrefs() {
+  try {
+    window.localStorage.setItem(PREFS, JSON.stringify({ filter: filterValue, sort, view }));
+  } catch {
+    /* not important enough to warn about */
+  }
+}
+
+let filterValue = typeof prefs.filter === 'string' ? prefs.filter : 'open';
+const sort = { key: 'applied', dir: 'desc', ...(prefs.sort || {}) };
 
 document.querySelector('thead').addEventListener('click', (e) => {
   const th = e.target.closest('th[data-sort]');
@@ -124,6 +142,7 @@ document.querySelector('thead').addEventListener('click', (e) => {
   // First click: the most useful direction for that column; second click flips it.
   sort.dir = sort.key === key ? (sort.dir === 'asc' ? 'desc' : 'asc') : key === 'role' || key === 'status' ? 'asc' : 'desc';
   sort.key = key;
+  savePrefs();
   renderTable();
 });
 
@@ -131,6 +150,7 @@ let view = 'table';
 
 function setView(v) {
   view = v;
+  savePrefs();
   $('#view-table').setAttribute('aria-pressed', String(v === 'table'));
   $('#view-board').setAttribute('aria-pressed', String(v === 'board'));
   $('#table-view').hidden = v !== 'table';
@@ -343,6 +363,7 @@ $('#cancel').addEventListener('click', closeEditor);
 $('#add').addEventListener('click', () => openEditor(null));
 $('#filter').addEventListener('change', (e) => {
   filterValue = e.target.value;
+  savePrefs();
   renderTable();
 });
 $('#search').addEventListener('input', renderTable);
@@ -465,4 +486,5 @@ if (new URLSearchParams(location.search).has('demo') && !store.apps.length) {
   ]);
 }
 
+if (prefs.view === 'board') setView('board');
 render();

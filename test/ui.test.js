@@ -341,3 +341,18 @@ test('dragging a card to another column changes its status, with undo', async ()
   assert.equal(back.respondedOn, undefined, 'undo also removes the response date the move added');
   assert.equal(back.history, undefined, 'and the history entry');
 });
+
+test('view, filter and sort preferences are remembered', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  ui.setValue('#filter', 'all', 'change');
+  ui.click('th[data-sort="ghost"] button');
+  ui.click('#view-board');
+  const prefs = ui.window.localStorage.getItem('jobtrail.prefs');
+  const again = await boot({ storage: { 'jobtrail.prefs': prefs, 'jobtrail.apps': ui.window.localStorage.getItem('jobtrail.apps') } });
+  assert.ok(!again.$('#board').hidden);
+  assert.equal(again.$('#filter').value, 'all');
+  again.click('#view-table');
+  assert.equal(again.$('th[data-sort="ghost"]').getAttribute('aria-sort'), 'descending');
+  const stale = await boot({ storage: { 'jobtrail.prefs': '{"filter":"nonsense"}' } });
+  assert.equal(stale.$('#filter').value, 'open');
+});
