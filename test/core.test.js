@@ -35,6 +35,18 @@ test('ghostScore: medium band', () => {
   assert.equal(r.level, 'medium');
 });
 
+test('ghostScore: agency postings and very wide salary ranges', async () => {
+  const { salaryRange } = await import('../src/ghost.js');
+  assert.deepEqual(salaryRange('£40k–£120k'), [40000, 120000]);
+  assert.deepEqual(salaryRange('90,000 - 110,000 USD'), [90000, 110000]);
+  assert.equal(salaryRange('competitive'), null);
+  const wide = ghostScore({ salary: '$50k - $200k', description: LONG }, '2026-05-01');
+  assert.equal(wide.score, 10);
+  assert.equal(ghostScore({ salary: '$90k - $110k', description: LONG }, '2026-05-01').score, 0);
+  const agency = ghostScore({ description: LONG + ' We are recruiting on behalf of our client, a leading company in the fintech space.' }, '2026-05-01');
+  assert.ok(agency.reasons.some((r) => /unnamed client/.test(r.text)));
+});
+
 test('nextAction: nothing to do in the first week after applying', () => {
   assert.equal(nextAction({ status: 'applied', appliedOn: daysAgo(3) }, TODAY), null);
 });

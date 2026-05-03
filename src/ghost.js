@@ -13,6 +13,21 @@ const EVERGREEN = [
   /express(ing)? (your )?interest/i,
 ];
 
+const AGENCY = [/\bour client\b/i, /on behalf of (a|our) client/i, /confidential (company|client|employer)/i, /leading (company|organi[sz]ation) in the/i, /undisclosed (company|client)/i];
+
+/** "£40k–£120k" / "40,000 - 120,000" / "₹10-40 LPA" -> [min, max] or null */
+export function salaryRange(text) {
+  const nums = [...String(text || '').matchAll(/(\d[\d,.]*)\s*(k|K|lpa|LPA|lakh)?/g)]
+    .map((m) => {
+      const n = parseFloat(m[1].replace(/,/g, ''));
+      return /k/i.test(m[2] || '') ? n * 1000 : n;
+    })
+    .filter((n) => n > 0);
+  if (nums.length < 2) return null;
+  const [a, b] = nums;
+  return a <= b ? [a, b] : [b, a];
+}
+
 const VAGUE = [/fast[- ]paced/i, /rock ?star/i, /ninja/i, /wear (many|multiple) hats/i, /self[- ]starter/i, /various (duties|tasks)/i, /other duties as assigned/i];
 
 /**
@@ -37,6 +52,9 @@ export function ghostScore(job, today = todayISO()) {
   if (reposts >= 2) add(25, `Reposted ${reposts} times, a common pattern for listings that never close.`);
   else if (reposts === 1) add(12, 'Reposted at least once.');
 
+  const range = salaryRange(job.salary);
+  if (range && range[1] >= range[0] * 2) add(10, `Salary range is very wide (${job.salary.trim()}), often a sign of a catch-all posting.`);
+
   if (job.salaryListed === false) add(10, 'No salary range, which is required by law in many places for real openings.');
 
   const apps = num(job.applicants);
@@ -50,6 +68,7 @@ export function ghostScore(job, today = todayISO()) {
   if (d) {
     const ever = EVERGREEN.filter((re) => re.test(d));
     if (ever.length) add(25, `Description reads like a talent-pool posting ("${matchText(d, ever[0])}").`);
+    if (AGENCY.some((re) => re.test(d))) add(12, 'Posted by a recruiter for an unnamed client. The role may not exist yet.');
     const vague = VAGUE.filter((re) => re.test(d));
     if (vague.length >= 2) add(8, 'Description is heavy on buzzwords and light on specifics.');
     const words = d.trim().split(/\s+/).length;

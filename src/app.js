@@ -46,7 +46,7 @@ window.addEventListener('storage', (e) => {
 });
 let editing = null;
 
-const ghostOf = (a) => ghostScore(a.ghost || {}, today());
+const ghostOf = (a) => ghostScore({ ...(a.ghost || {}), salary: a.salary }, today());
 
 function render() {
   renderStats();
@@ -383,7 +383,7 @@ function renderKeywords() {
 
 function updateGhostPreview() {
   renderKeywords();
-  const g = ghostScore(ghostFromForm(), today());
+  const g = ghostScore({ ...ghostFromForm(), salary: form.elements.salary.value }, today());
   const pill = $('#ghost-live');
   pill.className = `pill ${g.level}`;
   pill.textContent = `${g.level} risk · ${g.score}`;
@@ -391,7 +391,7 @@ function updateGhostPreview() {
 }
 
 form.addEventListener('input', (e) => {
-  if (e.target.closest('fieldset')) updateGhostPreview();
+  if (e.target.closest('fieldset') || e.target.name === 'salary') updateGhostPreview();
 });
 
 form.addEventListener('submit', (e) => {
