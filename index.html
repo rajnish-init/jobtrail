@@ -3,6 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Defence in depth: only our own scripts run, nothing is fetched from elsewhere.
+       style-src needs 'unsafe-inline' for the funnel bar widths (style attributes). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
   <title>jobtrail</title>
   <meta name="description" content="Job application tracker that tells you who to follow up with today and flags likely ghost jobs.">
   <link rel="stylesheet" href="src/style.css">

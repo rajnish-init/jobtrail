@@ -25,3 +25,13 @@ test('service worker caches every app file that exists', async () => {
   for (const a of assets.filter((x) => x !== './')) assert.ok(existsSync(new URL(a, root)), `${a} is listed but missing`);
   for (const f of readdirSync(new URL('src/', root))) assert.ok(assets.includes(`src/${f}`), `src/${f} is not cached for offline use`);
 });
+
+test('page has a strict CSP and no inline scripts or handlers', () => {
+  const html = readFileSync(new URL('index.html', root), 'utf8');
+  const csp = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)?.[1];
+  assert.ok(csp);
+  assert.match(csp, /script-src 'self';/);
+  assert.doesNotMatch(csp, /script-src[^;]*unsafe/);
+  assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/, 'no inline <script>');
+  assert.doesNotMatch(html, /\son[a-z]+="/i, 'no inline event handlers');
+});
