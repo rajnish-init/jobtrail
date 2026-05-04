@@ -16,7 +16,8 @@
     </div>
     <div class="actions" role="toolbar" aria-label="Application actions">
       <button id="add" class="primary">+ Add application</button>
-      <label class="btn">Import<input type="file" id="import" accept=".csv,.json,text/csv,application/json" hidden></label>
+      <button id="import-btn" type="button" title="Import a CSV, or restore a jobtrail backup">Import</button>
+      <input type="file" id="import" accept=".csv,.json,text/csv,application/json" hidden>
       <button id="export">Export CSV</button>
       <button id="open-settings" aria-label="Settings" title="Settings">⚙︎</button>
       <button id="backup" title="Everything, including ghost checks: restore it with Import">Backup</button>

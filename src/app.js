@@ -538,6 +538,7 @@ $('#export').addEventListener('click', () => download(toCsv(store.apps), `jobtra
 $('#ics').addEventListener('click', () => download(interviewsIcs(upcomingInterviews(store.apps, today())), 'jobtrail-interviews.ics', 'text/calendar'));
 $('#backup').addEventListener('click', () => download(toBackup(store.apps, new Date(), store.settings), `jobtrail-backup-${today()}.json`, 'application/json'));
 
+$('#import-btn').addEventListener('click', () => $('#import').click());
 $('#import').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;

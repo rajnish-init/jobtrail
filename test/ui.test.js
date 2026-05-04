@@ -478,3 +478,13 @@ test('page has a skip link and labelled landmarks', async () => {
     assert.ok(id && ui.document.getElementById(id), 'every card section is labelled');
   }
 });
+
+test('Import is a real, focusable button that opens the file picker', async () => {
+  const ui = await boot();
+  const btn = ui.$('#import-btn');
+  assert.equal(btn.tagName, 'BUTTON');
+  let opened = false;
+  ui.$('#import').click = () => (opened = true);
+  ui.click(btn);
+  assert.ok(opened);
+});
