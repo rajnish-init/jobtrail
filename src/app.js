@@ -535,6 +535,9 @@ settingsForm.addEventListener('submit', (e) => {
   toast('Settings saved');
 });
 
+// Expand insights when printing so the report includes them.
+window.addEventListener('beforeprint', () => ($('#insights').open = true));
+
 // ---------- keyboard shortcuts ----------
 $('#shortcuts-close').addEventListener('click', () => closeDialog($('#shortcuts')));
 document.addEventListener('keydown', (e) => {

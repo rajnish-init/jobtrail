@@ -190,3 +190,15 @@ main:focus { outline: none; }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 12px 0; }
 .keys dd { margin: 0; }
 kbd { font: 0.85em ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--bg); }
+
+/* Printing gives a clean record of your search (handy for benefits claims or a coach). */
+@media print {
+  :root { --bg: #fff; --card: #fff; --ink: #000; --muted: #444; --line: #bbb; }
+  body { font-size: 11pt; }
+  .actions, .skip, #toasts, dialog, .seg, #search, #filter, .btns, td.actions, th:last-child, #ics, footer, .ghost-btn, details:not([open]) > :not(summary) { display: none !important; }
+  .card, .stat { border-color: #bbb; break-inside: avoid; box-shadow: none; }
+  #board { display: none !important; }
+  #table-view { display: block !important; }
+  td select { appearance: none; border: 0; padding: 0; background: none; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; color: #444; word-break: break-all; }
+}

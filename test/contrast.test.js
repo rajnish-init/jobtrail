@@ -62,3 +62,9 @@ test('narrow screens get the stacked card layout', () => {
   assert.match(mobile, /#table-view tr \{[^}]*border-radius/);
   assert.match(mobile, /td\[data-label\]::before/);
 });
+
+test('print styles hide controls and keep the data', () => {
+  const print = css.slice(css.indexOf('@media print'));
+  assert.match(print, /\.actions[^{]*\{ display: none !important; \}/);
+  assert.match(print, /#table-view \{ display: block !important; \}/);
+});
