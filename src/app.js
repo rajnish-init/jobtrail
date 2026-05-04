@@ -49,6 +49,11 @@ let editing = null;
 const ghostOf = (a) => ghostScore({ ...(a.ghost || {}), salary: a.salary }, today());
 
 function render() {
+  // First run: a welcome card instead of empty stats and tables.
+  const empty = store.apps.length === 0;
+  $('#welcome').hidden = !empty;
+  $('#stats').hidden = empty;
+  $('#insights').hidden = empty;
   renderStats();
   renderInsights();
   renderAgenda();
@@ -572,6 +577,11 @@ $('#ics').addEventListener('click', () => download(interviewsIcs(upcomingIntervi
 $('#backup').addEventListener('click', () => download(toBackup(store.apps, new Date(), store.settings), `jobtrail-backup-${today()}.json`, 'application/json'));
 
 $('#import-btn').addEventListener('click', () => $('#import').click());
+$('#welcome').addEventListener('click', (e) => {
+  const what = e.target.dataset.welcome;
+  if (what === 'add') openEditor(null);
+  if (what === 'import') $('#import').click();
+});
 $('#import').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;

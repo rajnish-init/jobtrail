@@ -538,3 +538,15 @@ test('unexpected errors show one recovery message with a backup button', async (
   assert.equal(errs.length, 1);
   assert.ok([...errs[0].querySelectorAll('button')].some((b) => b.textContent === 'Download backup'));
 });
+
+test('first run shows a welcome card instead of empty stats', async () => {
+  const ui = await boot();
+  assert.ok(!ui.$('#welcome').hidden);
+  assert.ok(ui.$('#stats').hidden);
+  ui.click('[data-welcome="add"]');
+  ui.setValue('#form [name=company]', 'Acme');
+  ui.setValue('#form [name=role]', 'Dev');
+  ui.$('#form').dispatchEvent(new ui.window.Event('submit', { cancelable: true }));
+  assert.ok(ui.$('#welcome').hidden);
+  assert.ok(!ui.$('#stats').hidden);
+});

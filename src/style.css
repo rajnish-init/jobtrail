@@ -202,3 +202,8 @@ kbd { font: 0.85em ui-monospace, Menlo, monospace; border: 1px solid var(--line)
   td select { appearance: none; border: 0; padding: 0; background: none; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; color: #444; word-break: break-all; }
 }
+
+.welcome p { max-width: 60ch; }
+.welcome .actions { margin: 12px 0; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }

@@ -33,6 +33,17 @@
   </header>
 
   <main id="main" tabindex="-1">
+    <section class="card welcome" id="welcome" aria-labelledby="welcome-title" hidden>
+      <h2 id="welcome-title">Start your trail</h2>
+      <p>Add the jobs you've applied to (or plan to). jobtrail then tells you who to follow up with each day, and warns you about listings that look like ghost jobs.</p>
+      <div class="actions">
+        <button type="button" class="primary" data-welcome="add">Add your first application</button>
+        <button type="button" data-welcome="import">Import a spreadsheet</button>
+        <a class="btn" href="?demo">Explore with sample data</a>
+      </div>
+      <p class="muted small">Everything stays in this browser. No account, nothing uploaded.</p>
+    </section>
+
     <section class="stats" id="stats" aria-label="Pipeline stats"></section>
 
     <details class="card insights" id="insights">
