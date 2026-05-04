@@ -161,3 +161,8 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+.dialog-body { padding: 20px; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 12px 0; }
+.keys dd { margin: 0; }
+kbd { font: 0.85em ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--bg); }

@@ -186,9 +186,23 @@
     </form>
   </dialog>
 
+  <dialog id="shortcuts" aria-labelledby="shortcuts-title">
+    <div class="dialog-body">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <dl class="keys">
+        <dt><kbd>n</kbd></dt><dd>Add an application</dd>
+        <dt><kbd>/</kbd></dt><dd>Search</dd>
+        <dt><kbd>b</kbd></dt><dd>Switch between table and board</dd>
+        <dt><kbd>?</kbd></dt><dd>Show this list</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Close a dialog</dd>
+      </dl>
+      <div class="dialog-actions"><button type="button" id="shortcuts-close">Close</button></div>
+    </div>
+  </dialog>
+
   <div id="toasts" role="status" aria-live="polite"></div>
 
-  <footer role="contentinfo">Your data stays in this browser. Export a CSV to back it up. · <a href="https://github.com/rajnish-init/jobtrail">GitHub</a></footer>
+  <footer role="contentinfo">Press <kbd>?</kbd> for keyboard shortcuts. · Your data stays in this browser. Export a CSV to back it up. · <a href="https://github.com/rajnish-init/jobtrail">GitHub</a></footer>
   <script type="module" src="src/app.js"></script>
 </body>
 </html>

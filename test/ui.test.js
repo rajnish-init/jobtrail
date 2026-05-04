@@ -488,3 +488,22 @@ test('Import is a real, focusable button that opens the file picker', async () =
   ui.click(btn);
   assert.ok(opened);
 });
+
+test('keyboard shortcuts work, but not while typing', async () => {
+  const ui = await boot();
+  const key = (k, target = ui.document.body) => target.dispatchEvent(new ui.window.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  key('/');
+  assert.equal(ui.document.activeElement.id, 'search');
+  key('n', ui.$('#search'));
+  assert.ok(!ui.$('#editor').hasAttribute('open'), 'typing n in search does not open the editor');
+  ui.document.activeElement.blur();
+  key('b');
+  assert.ok(!ui.$('#board').hidden);
+  key('?');
+  assert.ok(ui.$('#shortcuts').hasAttribute('open'));
+  key('n');
+  assert.ok(!ui.$('#editor').hasAttribute('open'), 'ignored while a dialog is open');
+  ui.click('#shortcuts-close');
+  key('n');
+  assert.ok(ui.$('#editor').hasAttribute('open'));
+});

@@ -524,6 +524,25 @@ settingsForm.addEventListener('submit', (e) => {
   toast('Settings saved');
 });
 
+// ---------- keyboard shortcuts ----------
+$('#shortcuts-close').addEventListener('click', () => closeDialog($('#shortcuts')));
+document.addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (t.closest?.('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open]')) return;
+  const actions = {
+    n: () => openEditor(null),
+    '/': () => $('#search').focus(),
+    b: () => setView(view === 'board' ? 'table' : 'board'),
+    '?': () => openDialog($('#shortcuts'), $('#shortcuts-close')),
+  };
+  const run = actions[e.key];
+  if (run) {
+    e.preventDefault();
+    run();
+  }
+});
+
 // ---------- import / export ----------
 function download(text, name, type) {
   const blob = new Blob([text], { type });
