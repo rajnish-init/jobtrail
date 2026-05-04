@@ -1,0 +1,19 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { boot } from './helpers/dom.js';
+
+const root = new URL('../', import.meta.url);
+
+test('manifest is valid and its icon exists', () => {
+  const m = JSON.parse(readFileSync(new URL('manifest.webmanifest', root), 'utf8'));
+  assert.equal(m.display, 'standalone');
+  for (const icon of m.icons) assert.ok(existsSync(new URL(icon.src, root)), icon.src);
+  const html = readFileSync(new URL('index.html', root), 'utf8');
+  assert.match(html, /<link rel="manifest" href="manifest.webmanifest">/);
+});
+
+test('the "Add application" app shortcut opens the editor', async () => {
+  const ui = await boot({ url: 'http://localhost/?add' });
+  assert.ok(ui.$('#editor').hasAttribute('open'));
+});

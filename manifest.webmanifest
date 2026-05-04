@@ -1,0 +1,16 @@
+{
+  "name": "jobtrail",
+  "short_name": "jobtrail",
+  "description": "Job application tracker that tells you who to follow up with today and flags likely ghost jobs.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#2557d6",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Add application", "url": "./?add" }
+  ]
+}

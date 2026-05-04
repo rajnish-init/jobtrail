@@ -608,4 +608,5 @@ if (new URLSearchParams(location.search).has('demo') && !store.apps.length) {
 }
 
 if (prefs.view === 'board') setView('board');
+if (new URLSearchParams(location.search).has('add')) openEditor(null);
 render();
