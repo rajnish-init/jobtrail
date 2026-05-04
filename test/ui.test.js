@@ -507,3 +507,19 @@ test('keyboard shortcuts work, but not while typing', async () => {
   key('n');
   assert.ok(ui.$('#editor').hasAttribute('open'));
 });
+
+test('theme can be forced light or dark from settings', async () => {
+  const ui = await boot();
+  ui.click('#open-settings');
+  ui.setValue('#settings-form [name=theme]', 'dark', 'change');
+  ui.$('#settings-form').dispatchEvent(new ui.window.Event('submit', { cancelable: true }));
+  assert.equal(ui.document.documentElement.dataset.theme, 'dark');
+  const prefs = ui.window.localStorage.getItem('jobtrail.prefs');
+  assert.equal(JSON.parse(prefs).theme, 'dark');
+  const again = await boot({ storage: { 'jobtrail.prefs': prefs } });
+  assert.equal(again.document.documentElement.dataset.theme, 'dark');
+  again.click('#open-settings');
+  again.setValue('#settings-form [name=theme]', 'system', 'change');
+  again.$('#settings-form').dispatchEvent(new again.window.Event('submit', { cancelable: true }));
+  assert.equal(again.document.documentElement.dataset.theme, undefined);
+});

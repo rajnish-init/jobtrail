@@ -15,6 +15,12 @@ function tokens(block) {
 const light = tokens(css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {'))));
 const darkStart = css.indexOf('@media (prefers-color-scheme: dark)');
 const dark = { ...light, ...tokens(css.slice(darkStart, css.indexOf('}', css.indexOf(':root', darkStart)))) };
+const manualStart = css.indexOf(':root[data-theme="dark"]');
+const manualDark = { ...light, ...tokens(css.slice(manualStart, css.indexOf('}', manualStart))) };
+
+test('manual dark theme uses the same tokens as the system dark theme', () => {
+  assert.deepEqual(manualDark, dark);
+});
 
 function lum(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => {

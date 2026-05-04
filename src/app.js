@@ -145,9 +145,15 @@ const prefs = (() => {
     return {};
   }
 })();
+function applyTheme(theme) {
+  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+  else delete document.documentElement.dataset.theme;
+}
+applyTheme(prefs.theme);
+
 function savePrefs() {
   try {
-    window.localStorage.setItem(PREFS, JSON.stringify({ filter: filterValue, sort, view }));
+    window.localStorage.setItem(PREFS, JSON.stringify({ filter: filterValue, sort, view, theme: prefs.theme }));
   } catch {
     /* not important enough to warn about */
   }
@@ -500,6 +506,7 @@ const RULE_KEYS = Object.keys(DEFAULT_RULES);
 function fillSettings(s) {
   for (const k of RULE_KEYS) settingsForm.elements[k].value = s.rules[k];
   settingsForm.elements.weeklyGoal.value = s.weeklyGoal || 0;
+  settingsForm.elements.theme.value = prefs.theme || 'system';
 }
 
 function showDialog(dlg) {
@@ -520,6 +527,10 @@ settingsForm.addEventListener('submit', (e) => {
   const rules = {};
   for (const k of RULE_KEYS) rules[k] = Math.max(0, Math.round(Number(settingsForm.elements[k].value) || DEFAULT_RULES[k]));
   store.updateSettings({ rules, weeklyGoal: Math.max(0, Math.round(Number(settingsForm.elements.weeklyGoal.value) || 0)) });
+  // Theme is a per-device preference, not part of your data.
+  prefs.theme = settingsForm.elements.theme.value;
+  applyTheme(prefs.theme);
+  savePrefs();
   hideDialog($('#settings'));
   toast('Settings saved');
 });

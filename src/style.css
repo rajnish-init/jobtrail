@@ -12,7 +12,7 @@
   --danger: #b91c1c; /* background for white text */
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0f1419;
     --card: #182028;
     --ink: #e6edf3;
@@ -23,7 +23,22 @@
     --low: #4ade80;
     --med: #fbbf24;
     --high: #f87171;
+    color-scheme: dark;
   }
+}
+/* Manual choice in Settings wins over the system setting. */
+:root[data-theme="dark"] {
+  --bg: #0f1419;
+  --card: #182028;
+  --ink: #e6edf3;
+  --muted: #8b98a5;
+  --line: #2a3540;
+  --accent: #6d9bff;
+  --accent-ink: #0f1419;
+  --low: #4ade80;
+  --med: #fbbf24;
+  --high: #f87171;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
