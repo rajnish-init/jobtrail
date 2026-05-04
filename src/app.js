@@ -108,18 +108,18 @@ function renderAgenda() {
         : '';
       const btns =
         action.kind === 'follow-up'
-          ? `${action.template ? `<a class="btn small" href="${esc(mailtoLink(app.contactEmail, action.template.subject, action.template.body))}">${app.contactEmail ? 'Email ' + esc(app.contactName || app.contactEmail) : 'Open in email app'}</a><button class="small" data-copy="${app.id}">Copy email</button>` : ''}<button class="small" data-followed="${app.id}">I followed up</button>`
+          ? `${action.template ? `<a aria-describedby="who-${app.id}" class="btn small" href="${esc(mailtoLink(app.contactEmail, action.template.subject, action.template.body))}">${app.contactEmail ? 'Email ' + esc(app.contactName || app.contactEmail) : 'Open in email app'}</a><button aria-describedby="who-${app.id}" class="small" data-copy="${app.id}">Copy email</button>` : ''}<button aria-describedby="who-${app.id}" class="small" data-followed="${app.id}">I followed up</button>`
           : action.kind === 'close'
-            ? `<button class="small" data-status="${app.id}:ghosted">Mark ghosted</button>`
+            ? `<button aria-describedby="who-${app.id}" class="small" data-status="${app.id}:ghosted">Mark ghosted</button>`
             : action.kind === 'decide'
-              ? `<button class="small" data-edit="${app.id}">Open</button>`
+              ? `<button aria-describedby="who-${app.id}" class="small" data-edit="${app.id}">Open</button>`
             : action.kind === 'interview'
-              ? `<button class="small" data-edit="${app.id}">Open notes</button>`
-              : `<button class="small" data-status="${app.id}:applied">Mark applied</button><button class="small" data-status="${app.id}:withdrawn">Archive</button>`;
+              ? `<button aria-describedby="who-${app.id}" class="small" data-edit="${app.id}">Open notes</button>`
+              : `<button aria-describedby="who-${app.id}" class="small" data-status="${app.id}:applied">Mark applied</button><button aria-describedby="who-${app.id}" class="small" data-status="${app.id}:withdrawn">Archive</button>`;
       return `<li class="u${action.urgency}">
-        <div class="who">${esc(app.role)} <span class="co">· ${esc(app.company)}</span></div>
+        <div class="who" id="who-${app.id}">${esc(app.role)} <span class="co">· ${esc(app.company)}</span></div>
         <div class="what">${esc(action.text)}</div>
-        <div class="btns">${btns}<button class="small ghost-btn" data-snooze="${app.id}">Snooze 3 days</button></div>${email}</li>`;
+        <div class="btns">${btns}<button aria-describedby="who-${app.id}" class="small ghost-btn" data-snooze="${app.id}">Snooze 3 days</button></div>${email}</li>`;
     })
     .join('');
 }
@@ -267,10 +267,10 @@ function renderTable() {
       const title = href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(a.role)}</a>` : esc(a.role);
       return `<tr>
         <td>${title}<div class="co">${[a.company, a.location, MODE[a.workMode], a.source].filter(Boolean).map(esc).join(' · ')}</div></td>
-        <td><select data-row-status="${a.id}" aria-label="Status">${STATUSES.map((s) => `<option ${s === a.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
+        <td><select data-row-status="${a.id}" aria-label="Status for ${esc(a.role)} at ${esc(a.company)}">${STATUSES.map((s) => `<option ${s === a.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
         <td>${fmt(a.appliedOn)}</td>
         <td><span class="pill ${g.level}" title="${esc(g.reasons.map((r) => r.text).join('\n'))}">${g.level} · ${g.score}</span></td>
-        <td><button class="small" data-edit="${a.id}">Edit</button> <button class="small" data-del="${a.id}" aria-label="Delete">✕</button></td>
+        <td class="actions"><button class="small" data-edit="${a.id}" aria-label="Edit ${esc(a.role)} at ${esc(a.company)}">Edit</button> <button class="small" data-del="${a.id}" aria-label="Delete ${esc(a.role)} at ${esc(a.company)}" title="Delete">✕</button></td>
       </tr>`;
     })
     .join('');

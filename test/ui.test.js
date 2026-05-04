@@ -438,3 +438,15 @@ test('applied and last-contact dates cannot be in the future', async () => {
   assert.equal(applied.checkValidity(), true);
   assert.equal(ui.$('#form [name=lastContactOn]').max, daysAgo(0));
 });
+
+test('every action button says which application it acts on', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  for (const b of ui.$$('#agenda button, #agenda a.btn')) {
+    const who = ui.document.getElementById(b.getAttribute('aria-describedby'));
+    assert.ok(who && who.textContent.trim(), `agenda button "${b.textContent}" has a description`);
+  }
+  const row = ui.$$('#apps tr').find((r) => r.textContent.includes('Globex'));
+  assert.equal(row.querySelector('[data-edit]').getAttribute('aria-label'), 'Edit Platform Engineer at Globex');
+  assert.equal(row.querySelector('[data-del]').getAttribute('aria-label'), 'Delete Platform Engineer at Globex');
+  assert.equal(row.querySelector('select').getAttribute('aria-label'), 'Status for Platform Engineer at Globex');
+});
