@@ -8,12 +8,13 @@
   <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to today's list</a>
   <header>
     <div>
       <h1>jobtrail</h1>
       <p class="tag">Know who to chase today, and which listings aren't worth your time.</p>
     </div>
-    <div class="actions">
+    <div class="actions" role="toolbar" aria-label="Application actions">
       <button id="add" class="primary">+ Add application</button>
       <label class="btn">Import<input type="file" id="import" accept=".csv,.json,text/csv,application/json" hidden></label>
       <button id="export">Export CSV</button>
@@ -22,7 +23,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <section class="stats" id="stats" aria-label="Pipeline stats"></section>
 
     <details class="card insights" id="insights">
@@ -43,17 +44,17 @@
       </div>
     </details>
 
-    <section class="card">
+    <section class="card" aria-labelledby="today-title">
       <div class="row">
-        <h2>Today</h2>
+        <h2 id="today-title">Today</h2>
         <button id="ics" class="small" hidden>Add interviews to calendar</button>
       </div>
       <ul id="agenda" class="agenda"></ul>
     </section>
 
-    <section class="card">
+    <section class="card" aria-labelledby="apps-title">
       <div class="row">
-        <h2>Applications</h2>
+        <h2 id="apps-title">Applications</h2>
         <input id="search" type="search" placeholder="Search company, role, contact…" aria-label="Search applications">
         <select id="filter" aria-label="Filter by status">
           <option value="open">Open</option>
@@ -186,7 +187,7 @@
 
   <div id="toasts" role="status" aria-live="polite"></div>
 
-  <footer>Your data stays in this browser. Export a CSV to back it up. · <a href="https://github.com/rajnish-init/jobtrail">GitHub</a></footer>
+  <footer role="contentinfo">Your data stays in this browser. Export a CSV to back it up. · <a href="https://github.com/rajnish-init/jobtrail">GitHub</a></footer>
   <script type="module" src="src/app.js"></script>
 </body>
 </html>

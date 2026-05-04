@@ -148,3 +148,7 @@ fieldset.plain legend { padding: 0 0 6px; font-size: 0.8rem; text-transform: upp
 
 .warning { margin: 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--med) 14%, transparent); color: var(--ink); }
 .warning button { margin-left: 6px; }
+
+.skip { position: absolute; left: 16px; top: -48px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: 8px; z-index: 30; }
+.skip:focus { top: 8px; }
+main:focus { outline: none; }

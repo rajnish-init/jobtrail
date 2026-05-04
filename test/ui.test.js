@@ -467,3 +467,14 @@ test('dialogs move focus in, and hand it back to the opener on close', async () 
   // the row was re-rendered, focus lands on the new Edit button for the same application
   assert.equal(ui.document.activeElement.dataset.edit, 'a');
 });
+
+test('page has a skip link and labelled landmarks', async () => {
+  const ui = await boot();
+  const skip = ui.$('a.skip');
+  assert.equal(skip.getAttribute('href'), '#main');
+  assert.ok(ui.$('main#main'));
+  for (const s of ui.$$('main section.card')) {
+    const id = s.getAttribute('aria-labelledby');
+    assert.ok(id && ui.document.getElementById(id), 'every card section is labelled');
+  }
+});
