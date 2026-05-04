@@ -268,8 +268,8 @@ function renderTable() {
       return `<tr>
         <td>${title}<div class="co">${[a.company, a.location, MODE[a.workMode], a.source].filter(Boolean).map(esc).join(' · ')}</div></td>
         <td><select data-row-status="${a.id}" aria-label="Status for ${esc(a.role)} at ${esc(a.company)}">${STATUSES.map((s) => `<option ${s === a.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
-        <td>${fmt(a.appliedOn)}</td>
-        <td><span class="pill ${g.level}" title="${esc(g.reasons.map((r) => r.text).join('\n'))}">${g.level} · ${g.score}</span></td>
+        <td data-label="Applied">${fmt(a.appliedOn)}</td>
+        <td data-label="Ghost risk"><span class="pill ${g.level}" title="${esc(g.reasons.map((r) => r.text).join('\n'))}">${g.level} · ${g.score}</span></td>
         <td class="actions"><button class="small" data-edit="${a.id}" aria-label="Edit ${esc(a.role)} at ${esc(a.company)}">Edit</button> <button class="small" data-del="${a.id}" aria-label="Delete ${esc(a.role)} at ${esc(a.company)}" title="Delete">✕</button></td>
       </tr>`;
     })

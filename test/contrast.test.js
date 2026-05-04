@@ -50,3 +50,9 @@ test('styles keep a visible focus ring and respect reduced motion', () => {
   assert.match(css, /:focus-visible\s*\{\s*outline: 2px solid/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 });
+
+test('narrow screens get the stacked card layout', () => {
+  const mobile = css.slice(css.indexOf('@media (max-width: 600px)'));
+  assert.match(mobile, /#table-view tr \{[^}]*border-radius/);
+  assert.match(mobile, /td\[data-label\]::before/);
+});
