@@ -45,3 +45,8 @@ for (const [name, t] of [['light', light], ['dark', dark]]) {
 test('error toast text is readable', () => {
   for (const t of [light, dark]) assert.ok(ratio('#ffffff', t.danger) >= 4.5, `white on ${t.danger}: ${ratio('#ffffff', t.danger).toFixed(2)}`);
 });
+
+test('styles keep a visible focus ring and respect reduced motion', () => {
+  assert.match(css, /:focus-visible\s*\{\s*outline: 2px solid/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+});
