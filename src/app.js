@@ -609,6 +609,21 @@ if (new URLSearchParams(location.search).has('demo') && !store.apps.length) {
 
 if (prefs.view === 'board') setView('board');
 if (new URLSearchParams(location.search).has('add')) openEditor(null);
+// If something unexpected breaks, say so once and make sure the data can be saved out.
+let crashed = false;
+function onCrash(err) {
+  console.error(err);
+  if (crashed) return;
+  crashed = true;
+  toast('Something went wrong in jobtrail. Your data is still saved, but download a backup to be safe, then reload.', {
+    tone: 'error',
+    timeout: 0,
+    action: { label: 'Download backup', run: () => $('#backup').click() },
+  });
+}
+window.addEventListener('error', (e) => onCrash(e.error || e.message));
+window.addEventListener('unhandledrejection', (e) => onCrash(e.reason));
+
 // Offline support. Skipped on file:// and in browsers without service workers.
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

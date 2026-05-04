@@ -523,3 +523,18 @@ test('theme can be forced light or dark from settings', async () => {
   again.$('#settings-form').dispatchEvent(new again.window.Event('submit', { cancelable: true }));
   assert.equal(again.document.documentElement.dataset.theme, undefined);
 });
+
+test('unexpected errors show one recovery message with a backup button', async () => {
+  const ui = await boot();
+  const origError = console.error;
+  console.error = () => {};
+  try {
+    ui.window.dispatchEvent(new ui.window.ErrorEvent('error', { error: new Error('boom'), message: 'boom' }));
+    ui.window.dispatchEvent(new ui.window.ErrorEvent('error', { error: new Error('again'), message: 'again' }));
+  } finally {
+    console.error = origError;
+  }
+  const errs = ui.$$('#toasts .toast.error');
+  assert.equal(errs.length, 1);
+  assert.ok([...errs[0].querySelectorAll('button')].some((b) => b.textContent === 'Download backup'));
+});
