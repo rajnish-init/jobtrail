@@ -450,3 +450,20 @@ test('every action button says which application it acts on', async () => {
   assert.equal(row.querySelector('[data-del]').getAttribute('aria-label'), 'Delete Platform Engineer at Globex');
   assert.equal(row.querySelector('select').getAttribute('aria-label'), 'Status for Platform Engineer at Globex');
 });
+
+test('dialogs move focus in, and hand it back to the opener on close', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'a', company: 'Acme', role: 'Dev', status: 'applied', appliedOn: daysAgo(3), followUps: [] }] } });
+  ui.$('#add').focus();
+  ui.click('#add');
+  assert.equal(ui.document.activeElement.name, 'company');
+  ui.click('#cancel');
+  assert.equal(ui.document.activeElement.id, 'add');
+
+  const edit = ui.$('[data-edit="a"]');
+  edit.focus();
+  ui.click(edit);
+  assert.equal(ui.document.activeElement.name, 'role');
+  ui.$('#form').dispatchEvent(new ui.window.Event('submit', { cancelable: true }));
+  // the row was re-rendered, focus lands on the new Edit button for the same application
+  assert.equal(ui.document.activeElement.dataset.edit, 'a');
+});

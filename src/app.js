@@ -276,6 +276,30 @@ function renderTable() {
     .join('');
 }
 
+// ---------- dialogs: focus in on open, back where it came from on close ----------
+const returnFocus = new WeakMap();
+
+function openDialog(dlg, first) {
+  const opener = document.activeElement;
+  // Rows re-render after a save, so remember how to find the opener again, not just the node.
+  returnFocus.set(dlg, { el: opener, edit: opener?.dataset?.edit, id: opener?.id });
+  if (dlg.showModal) dlg.showModal();
+  else dlg.setAttribute('open', '');
+  first?.focus();
+}
+
+function closeDialog(dlg) {
+  if (dlg.close) dlg.close();
+  else dlg.removeAttribute('open');
+  const r = returnFocus.get(dlg);
+  const target =
+    (r?.el && document.contains(r.el) && r.el) ||
+    (r?.edit && document.querySelector(`[data-edit="${CSS.escape(r.edit)}"]`)) ||
+    (r?.id && document.getElementById(r.id)) ||
+    $('#add');
+  target?.focus();
+}
+
 // ---------- editor ----------
 const FIELDS = ['company', 'role', 'url', 'source', 'status', 'appliedOn', 'lastContactOn', 'contactName', 'contactEmail', 'location', 'workMode', 'salary', 'applyBy', 'offerDeadline', 'nextInterview', 'interviewNote', 'notes'];
 const form = $('#form');
@@ -303,9 +327,7 @@ function openEditor(app) {
   updateGhostPreview();
   syncStatusFields();
   renderTimeline();
-  const dlg = $('#editor');
-  if (dlg.showModal) dlg.showModal();
-  else dlg.setAttribute('open', '');
+  openDialog($('#editor'), app ? form.elements.role : form.elements.company);
 }
 
 /** Only show the date fields that make sense for the chosen status. Values are kept either way. */
@@ -355,9 +377,7 @@ $('#note-input').addEventListener('keydown', (e) => {
 });
 
 function closeEditor() {
-  const dlg = $('#editor');
-  if (dlg.close) dlg.close();
-  else dlg.removeAttribute('open');
+  closeDialog($('#editor'));
 }
 
 function ghostFromForm() {
@@ -423,9 +443,9 @@ form.addEventListener('submit', (e) => {
     warn.hidden = false;
     return;
   }
-  closeEditor();
   if (editing) store.update(editing, data);
   else store.add(data);
+  closeEditor();
 });
 
 $('#cancel').addEventListener('click', closeEditor);
@@ -483,12 +503,10 @@ function fillSettings(s) {
 }
 
 function showDialog(dlg) {
-  if (dlg.showModal) dlg.showModal();
-  else dlg.setAttribute('open', '');
+  openDialog(dlg, dlg.querySelector('input, select, textarea'));
 }
 function hideDialog(dlg) {
-  if (dlg.close) dlg.close();
-  else dlg.removeAttribute('open');
+  closeDialog(dlg);
 }
 
 $('#open-settings').addEventListener('click', () => {

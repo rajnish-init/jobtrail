@@ -16,6 +16,8 @@ export async function boot(opts = {}) {
   const dom = new JSDOM(html, { url: opts.url || 'http://localhost/', pretendToBeVisual: true });
   const w = dom.window;
   for (const [k, v] of Object.entries(opts.storage || {})) w.localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+  if (!w.CSS) w.CSS = { escape: (s) => String(s).replace(/[^\w-]/g, (c) => `\\${c}`) };
+  globalThis.CSS = w.CSS;
   for (const k of GLOBALS) Object.defineProperty(globalThis, k, { value: w[k], configurable: true, writable: true });
 
   const alerts = [];
