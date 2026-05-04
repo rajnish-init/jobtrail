@@ -1,0 +1,47 @@
+// WCAG AA contrast for the colour tokens, in light and dark themes.
+// Reads the tokens straight from style.css so a palette change can't silently regress.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
+
+function tokens(block) {
+  const out = {};
+  for (const m of block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)) out[m[1]] = m[2];
+  return out;
+}
+
+const light = tokens(css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {'))));
+const darkStart = css.indexOf('@media (prefers-color-scheme: dark)');
+const dark = { ...light, ...tokens(css.slice(darkStart, css.indexOf('}', css.indexOf(':root', darkStart)))) };
+
+function lum(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+export const ratio = (a, b) => {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+
+// [foreground, background, minimum]
+const PAIRS = [
+  ['ink', 'bg', 4.5], ['ink', 'card', 4.5], ['muted', 'card', 4.5], ['muted', 'bg', 4.5],
+  ['accent-ink', 'accent', 4.5], ['accent', 'card', 3], // accent as text on links/borders
+  ['low', 'card', 4.5], ['med', 'card', 4.5], ['high', 'card', 4.5], // risk pill text
+];
+
+for (const [name, t] of [['light', light], ['dark', dark]]) {
+  test(`${name} theme meets contrast minimums`, () => {
+    const fails = PAIRS.filter(([f, b, min]) => ratio(t[f], t[b]) < min).map(([f, b, min]) => `${f} on ${b}: ${ratio(t[f], t[b]).toFixed(2)} < ${min}`);
+    assert.deepEqual(fails, []);
+  });
+}
+
+test('error toast text is readable', () => {
+  for (const t of [light, dark]) assert.ok(ratio('#ffffff', t.danger) >= 4.5, `white on ${t.danger}: ${ratio('#ffffff', t.danger).toFixed(2)}`);
+});
