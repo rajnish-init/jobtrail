@@ -17,3 +17,11 @@ test('the "Add application" app shortcut opens the editor', async () => {
   const ui = await boot({ url: 'http://localhost/?add' });
   assert.ok(ui.$('#editor').hasAttribute('open'));
 });
+
+test('service worker caches every app file that exists', async () => {
+  const { readdirSync } = await import('node:fs');
+  const sw = readFileSync(new URL('sw.js', root), 'utf8');
+  const assets = JSON.parse(sw.slice(sw.indexOf('['), sw.indexOf('];') + 1).replace(/'/g, '"').replace(/,\s*\]/, ']'));
+  for (const a of assets.filter((x) => x !== './')) assert.ok(existsSync(new URL(a, root)), `${a} is listed but missing`);
+  for (const f of readdirSync(new URL('src/', root))) assert.ok(assets.includes(`src/${f}`), `src/${f} is not cached for offline use`);
+});
