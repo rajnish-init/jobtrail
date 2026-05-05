@@ -157,6 +157,7 @@ fieldset.plain legend { padding: 0 0 6px; font-size: 0.8rem; text-transform: upp
 .insights summary::before { content: "▸"; color: var(--muted); transition: transform 0.15s; }
 .insights[open] summary::before { transform: rotate(90deg); }
 .insights summary h2 { margin: 0; }
+.report-row { justify-content: flex-start; margin-top: 10px; }
 .insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 12px; }
 .insights h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 6px; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }

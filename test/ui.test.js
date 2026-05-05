@@ -583,3 +583,11 @@ test('bulk select, change status and delete with undo', async () => {
   ui.click(ui.$$('#toasts button').filter((b) => b.textContent === 'Undo').at(-1));
   assert.deepEqual(ui.stored().map((a) => a.id), ['A', 'B', 'C']);
 });
+
+test('weekly summary can be downloaded', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  ui.click('#download-report');
+  const md = await ui.lastDownload();
+  assert.match(md, /^# Job search:/);
+  assert.match(md, /Interviews coming up[\s\S]*Backend Engineer at Northwind/);
+});

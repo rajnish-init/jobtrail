@@ -11,6 +11,7 @@ import { daysBetween as daysSince } from './dates.js';
 import { upcomingInterviews, interviewsIcs } from './ics.js';
 import { fromJobUrl } from './autofill.js';
 import { extractKeywords } from './keywords.js';
+import { weeklyReport } from './report.js';
 
 const $ = (s) => document.querySelector(s);
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -601,6 +602,19 @@ settingsForm.addEventListener('submit', (e) => {
 
 // Expand insights when printing so the report includes them.
 window.addEventListener('beforeprint', () => ($('#insights').open = true));
+
+// ---------- weekly summary ----------
+const report = () => weeklyReport(store.apps, today(), store.settings.rules);
+$('#copy-report').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(report());
+    toast('Weekly summary copied');
+  } catch {
+    download(report(), `jobtrail-week-${today()}.md`, 'text/markdown');
+    toast("Couldn't use the clipboard, so the summary was downloaded instead");
+  }
+});
+$('#download-report').addEventListener('click', () => download(report(), `jobtrail-week-${today()}.md`, 'text/markdown'));
 
 // ---------- keyboard shortcuts ----------
 $('#shortcuts-close').addEventListener('click', () => closeDialog($('#shortcuts')));

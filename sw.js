@@ -1,6 +1,6 @@
 // Offline support: the app shell is cached so jobtrail opens without a connection.
 // Your data never goes through here. It lives in localStorage.
-const VERSION = 'jobtrail-v1';
+const VERSION = 'jobtrail-v2';
 const ASSETS = [
   './',
   'index.html',
@@ -16,6 +16,7 @@ const ASSETS = [
   'src/io.js',
   'src/keywords.js',
   'src/migrate.js',
+  'src/report.js',
   'src/store.js',
   'src/timeline.js',
   'src/toast.js',
