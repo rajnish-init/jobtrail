@@ -632,3 +632,17 @@ test('tab title shows how many things need attention', async () => {
   const calm = await boot();
   assert.equal(calm.document.title, 'jobtrail');
 });
+
+test('backup reminder appears with enough data and goes away after a backup', async () => {
+  const apps = Array.from({ length: 5 }, (_, i) => ({ id: `a${i}`, company: `C${i}`, role: 'Dev', status: 'applied', appliedOn: daysAgo(1), followUps: [] }));
+  const ui = await boot({ storage: { 'jobtrail.apps': apps } });
+  assert.ok(!ui.$('#backup-nudge').hidden);
+  assert.match(ui.text('#backup-nudge'), /haven't downloaded a backup/);
+  ui.click('#backup-now');
+  assert.ok(ui.$('#backup-nudge').hidden);
+  assert.ok(ui.downloads.some((d) => /jobtrail-backup-/.test(d.name || '')));
+  const old = await boot({ storage: { 'jobtrail.apps': apps, 'jobtrail.prefs': JSON.stringify({ lastBackupOn: daysAgo(20) }) } });
+  assert.match(old.text('#backup-nudge'), /last backup was 20 days ago/);
+  const few = await boot({ storage: { 'jobtrail.apps': apps.slice(0, 2) } });
+  assert.ok(few.$('#backup-nudge').hidden);
+});

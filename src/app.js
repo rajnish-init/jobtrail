@@ -122,7 +122,20 @@ function renderInsights() {
     : '<tr><td colspan="4" class="empty">Add a source to your applications to compare them.</td></tr>';
 }
 
+// Data only lives in this browser, so nudge for a backup every couple of weeks once there's something to lose.
+function renderBackupNudge() {
+  const el = $('#backup-nudge');
+  const last = prefs.lastBackupOn;
+  const since = last ? daysSince(last, today()) : null;
+  const due = !DEMO && store.apps.length >= 5 && (since == null || since >= 14);
+  el.hidden = !due;
+  if (due) {
+    el.innerHTML = `${since == null ? "You haven't downloaded a backup yet." : `Your last backup was ${since} days ago.`} jobtrail only stores data in this browser, so clearing site data would erase it. <button type="button" class="small" id="backup-now">Download backup</button>`;
+  }
+}
+
 function renderAgenda() {
+  renderBackupNudge();
   const upcoming = upcomingInterviews(store.apps, today());
   $('#ics').hidden = !upcoming.length;
   $('#ics').textContent = `Add ${upcoming.length === 1 ? 'interview' : `${upcoming.length} interviews`} to calendar`;
@@ -185,7 +198,7 @@ applyTheme(prefs.theme);
 
 function savePrefs() {
   try {
-    window.localStorage.setItem(PREFS, JSON.stringify({ filter: filterValue, sort, view, theme: prefs.theme }));
+    window.localStorage.setItem(PREFS, JSON.stringify({ filter: filterValue, sort, view, theme: prefs.theme, lastBackupOn: prefs.lastBackupOn }));
   } catch {
     /* not important enough to warn about */
   }
@@ -694,6 +707,14 @@ function download(text, name, type) {
 
 $('#export').addEventListener('click', () => download(toCsv(store.apps), `jobtrail-${today()}.csv`, 'text/csv'));
 $('#ics').addEventListener('click', () => download(interviewsIcs(upcomingInterviews(store.apps, today())), 'jobtrail-interviews.ics', 'text/calendar'));
+$('#backup-nudge').addEventListener('click', (e) => {
+  if (e.target.id === 'backup-now') $('#backup').click();
+});
+$('#backup').addEventListener('click', () => {
+  prefs.lastBackupOn = today();
+  savePrefs();
+  renderBackupNudge();
+});
 $('#backup').addEventListener('click', () => download(toBackup(store.apps, new Date(), store.settings), `jobtrail-backup-${today()}.json`, 'application/json'));
 
 $('#import-btn').addEventListener('click', () => $('#import').click());
