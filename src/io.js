@@ -72,12 +72,14 @@ export function fromCsv(text, newId = () => Math.random().toString(36).slice(2))
   if (!header) return [];
   const norm = header.map((h) => h.trim().toLowerCase().replace(/[^a-z]/g, ''));
   const alias = {
-    company: ['company', 'employer', 'organisation', 'organization'],
-    role: ['role', 'title', 'jobtitle', 'position'],
-    status: ['status', 'stage'],
-    source: ['source', 'via', 'board', 'platform'],
-    url: ['url', 'link', 'joblink'],
-    appliedOn: ['appliedon', 'applied', 'dateapplied', 'applieddate', 'date'],
+    // Includes the column names used by Huntr, Teal and Simplify exports.
+    company: ['company', 'companyname', 'employer', 'organisation', 'organization', 'employername'],
+    role: ['role', 'title', 'jobtitle', 'position', 'jobposition', 'jobname'],
+    status: ['status', 'stage', 'list', 'applicationstatus', 'pipeline'],
+    source: ['source', 'via', 'board', 'platform', 'jobboard'],
+    url: ['url', 'link', 'joblink', 'joburl', 'postingurl', 'jobpostingurl'],
+    appliedOn: ['appliedon', 'applied', 'dateapplied', 'applieddate', 'applicationdate', 'date'],
+    savedOn: ['savedon', 'datesaved', 'datecreated', 'createdat', 'datebookmarked'],
     respondedOn: ['respondedon', 'responsedate'],
     lastContactOn: ['lastcontacton', 'lastcontact'],
     contactName: ['contactname', 'contact', 'recruiter'],
@@ -102,6 +104,7 @@ export function fromCsv(text, newId = () => Math.random().toString(36).slice(2))
       source: get('source'),
       url: get('url'),
       appliedOn: isoDate(get('appliedOn')),
+      ...(isoDate(get('savedOn')) ? { savedOn: isoDate(get('savedOn')) } : {}),
       respondedOn: isoDate(get('respondedOn')),
       lastContactOn: isoDate(get('lastContactOn')),
       contactName: get('contactName'),

@@ -264,3 +264,10 @@ test('outcomes groups closed applications by how far they got', async () => {
   ]);
   assert.deepEqual(o, { 'No reply': 1, 'After a reply': 1, 'After interviewing': 1 });
 });
+
+test('fromCsv reads Huntr/Teal-style exports', () => {
+  const huntr = fromCsv('Job Title,Company Name,List,Job URL,Date Applied,Date Saved\nSWE,Acme,Interview,https://x.test/1,2026-04-05,2026-04-01\nPM,Globex,Wishlist,,,2026-04-03\n');
+  assert.deepEqual(huntr.map((a) => [a.company, a.role, a.status]), [['Acme', 'SWE', 'interviewing'], ['Globex', 'PM', 'saved']]);
+  assert.equal(huntr[0].url, 'https://x.test/1');
+  assert.equal(huntr[1].savedOn, '2026-04-03');
+});
