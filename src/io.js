@@ -25,8 +25,13 @@ export function normalizeStatus(raw) {
 
 const FIELDS = ['company', 'role', 'status', 'source', 'url', 'savedOn', 'appliedOn', 'respondedOn', 'lastContactOn', 'applyBy', 'nextInterview', 'interviewNote', 'offerDeadline', 'contactName', 'contactEmail', 'location', 'workMode', 'salary', 'notes'];
 
+// Spreadsheet apps run cells starting with = + - @ as formulas, so text pasted from a job
+// posting could execute (CSV injection). A leading apostrophe makes them plain text.
+const FORMULA = /^[=+\-@\t\r]/;
+export const defuse = (s) => (FORMULA.test(s) ? `'${s}` : s);
+
 const q = (v) => {
-  const s = v == null ? '' : String(v);
+  const s = typeof v === 'number' ? String(v) : defuse(v == null ? '' : String(v));
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
@@ -99,7 +104,8 @@ export function fromCsv(text, newId = () => Math.random().toString(36).slice(2))
   for (const [k, names] of Object.entries(alias)) idx[k] = norm.findIndex((h) => names.includes(h));
   if (idx.company < 0 || idx.role < 0) throw new Error('The CSV needs at least "Company" and "Role" columns.');
   return rows.map((r) => {
-    const get = (k) => (idx[k] >= 0 ? (r[idx[k]] || '').trim() : '');
+    // Undo our own formula guard on the way back in.
+    const get = (k) => (idx[k] >= 0 ? (r[idx[k]] || '').trim().replace(/^'(?=[=+\-@])/, '') : '');
     const status = normalizeStatus(get('status'));
     return {
       id: newId(),

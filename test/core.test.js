@@ -282,3 +282,16 @@ test('CSV round trip keeps dates, interviews and deadlines; ghost score is an ex
   assert.equal(b.interviewNote, 'Panel');
   assert.equal(b.savedOn, '2026-05-01');
 });
+
+test('CSV export neutralises spreadsheet formulas and import restores the text', async () => {
+  const { defuse } = await import('../src/io.js');
+  assert.equal(defuse('=HYPERLINK("http://evil","x")'), `'=HYPERLINK("http://evil","x")`);
+  assert.equal(defuse('-1+2'), "'-1+2");
+  assert.equal(defuse('Acme'), 'Acme');
+  const csv = toCsv([{ company: '=cmd|calc', role: '@SUM(A1)', notes: '+44 20 7946 0000', status: 'applied', followUps: [] }]);
+  const line = csv.split('\n')[1];
+  assert.match(line, /^'=cmd\|calc,'@SUM\(A1\)/);
+  const [back] = fromCsv(csv);
+  assert.equal(back.company, '=cmd|calc');
+  assert.equal(back.notes, '+44 20 7946 0000');
+});
