@@ -283,8 +283,13 @@ function renderTable() {
     $('#apps').innerHTML = `<tr><td colspan="6" class="empty">No ${f === 'all' ? '' : f + ' '}applications ${what}.</td></tr>`;
     return;
   }
-  shown = rows.map((a) => a.id);
-  $('#apps').innerHTML = rows
+  // Long lists render in pages: thousands of rows make every keystroke slow.
+  const page = rows.slice(0, limit);
+  shown = page.map((a) => a.id);
+  const more = $('#show-more');
+  more.hidden = rows.length <= limit;
+  more.textContent = `Show ${Math.min(PAGE, rows.length - limit)} more (${rows.length - limit} hidden)`;
+  $('#apps').innerHTML = page
     .map((a) => {
       const g = ghostOf(a);
       const href = safeUrl(a.url);
@@ -301,6 +306,16 @@ function renderTable() {
     .join('');
   renderBulk();
 }
+
+const PAGE = 100;
+let limit = PAGE;
+$('#show-more').addEventListener('click', () => {
+  limit += PAGE;
+  renderTable();
+});
+// A new search or filter starts from the top again.
+$('#search').addEventListener('input', () => (limit = PAGE));
+$('#filter').addEventListener('change', () => (limit = PAGE));
 
 // ---------- bulk selection ----------
 const selected = new Set();

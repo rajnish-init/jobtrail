@@ -591,3 +591,16 @@ test('weekly summary can be downloaded', async () => {
   assert.match(md, /^# Job search:/);
   assert.match(md, /Interviews coming up[\s\S]*Backend Engineer at Northwind/);
 });
+
+test('long lists render 100 rows at a time', async () => {
+  const apps = Array.from({ length: 230 }, (_, i) => ({ id: `a${i}`, company: `Co${i}`, role: 'Dev', status: 'applied', appliedOn: daysAgo(i % 30), followUps: [] }));
+  const ui = await boot({ storage: { 'jobtrail.apps': apps } });
+  assert.equal(ui.$$('#apps tr').length, 100);
+  assert.equal(ui.text('#show-more'), 'Show 100 more (130 hidden)');
+  ui.click('#show-more');
+  ui.click('#show-more');
+  assert.equal(ui.$$('#apps tr').length, 230);
+  assert.ok(ui.$('#show-more').hidden);
+  ui.setValue('#search', 'co1');
+  assert.ok(ui.$$('#apps tr').length <= 100);
+});

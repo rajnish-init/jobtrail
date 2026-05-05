@@ -215,3 +215,5 @@ kbd { font: 0.85em ui-monospace, Menlo, monospace; border: 1px solid var(--line)
 .sel { width: 28px; }
 .bulk { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 10px; margin-top: 8px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
 label.inline { flex-direction: row; align-items: center; gap: 6px; color: var(--ink); }
+
+.more-row { text-align: center; margin-top: 10px; }
