@@ -23,16 +23,17 @@ export function normalizeStatus(raw) {
   return null;
 }
 
-const FIELDS = ['company', 'role', 'status', 'source', 'url', 'appliedOn', 'respondedOn', 'lastContactOn', 'contactName', 'contactEmail', 'location', 'workMode', 'salary', 'notes'];
+const FIELDS = ['company', 'role', 'status', 'source', 'url', 'savedOn', 'appliedOn', 'respondedOn', 'lastContactOn', 'applyBy', 'nextInterview', 'interviewNote', 'offerDeadline', 'contactName', 'contactEmail', 'location', 'workMode', 'salary', 'notes'];
 
 const q = (v) => {
   const s = v == null ? '' : String(v);
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-export function toCsv(apps) {
-  const header = [...FIELDS, 'followUps'];
-  const rows = apps.map((a) => [...FIELDS.map((f) => q(a[f])), q((a.followUps || []).join(' '))].join(','));
+/** scoreOf: optional (app) => ghost score, added as a read-only column for spreadsheet users. */
+export function toCsv(apps, { scoreOf } = {}) {
+  const header = [...FIELDS, 'followUps', ...(scoreOf ? ['ghostRisk'] : [])];
+  const rows = apps.map((a) => [...FIELDS.map((f) => q(a[f])), q((a.followUps || []).join(' ')), ...(scoreOf ? [q(scoreOf(a))] : [])].join(','));
   return [header.join(','), ...rows].join('\n') + '\n';
 }
 
@@ -89,6 +90,10 @@ export function fromCsv(text, newId = () => Math.random().toString(36).slice(2))
     salary: ['salary', 'pay', 'compensation'],
     notes: ['notes', 'note', 'comments'],
     followUps: ['followups'],
+    applyBy: ['applyby', 'deadline', 'closingdate'],
+    nextInterview: ['nextinterview', 'interviewdate', 'interview'],
+    interviewNote: ['interviewnote', 'interviewdetails'],
+    offerDeadline: ['offerdeadline'],
   };
   const idx = {};
   for (const [k, names] of Object.entries(alias)) idx[k] = norm.findIndex((h) => names.includes(h));
@@ -114,6 +119,10 @@ export function fromCsv(text, newId = () => Math.random().toString(36).slice(2))
       salary: get('salary'),
       notes: get('notes'),
       followUps: get('followUps').split(/\s+/).filter(Boolean),
+      applyBy: isoDate(get('applyBy')),
+      nextInterview: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(get('nextInterview')) ? get('nextInterview').slice(0, 16) : isoDate(get('nextInterview')),
+      interviewNote: get('interviewNote'),
+      offerDeadline: isoDate(get('offerDeadline')),
     };
   });
 }

@@ -271,3 +271,14 @@ test('fromCsv reads Huntr/Teal-style exports', () => {
   assert.equal(huntr[0].url, 'https://x.test/1');
   assert.equal(huntr[1].savedOn, '2026-04-03');
 });
+
+test('CSV round trip keeps dates, interviews and deadlines; ghost score is an extra column', () => {
+  const apps = [{ id: 'a', company: 'Acme', role: 'Dev', status: 'interviewing', savedOn: '2026-05-01', appliedOn: '2026-05-02', nextInterview: '2026-06-10T14:30', interviewNote: 'Panel', applyBy: '', offerDeadline: '', followUps: [] }];
+  const csv = toCsv(apps, { scoreOf: () => 42 });
+  assert.match(csv.split('\n')[0], /,ghostRisk$/);
+  assert.match(csv.split('\n')[1], /,42$/);
+  const [b] = fromCsv(csv);
+  assert.equal(b.nextInterview, '2026-06-10T14:30');
+  assert.equal(b.interviewNote, 'Panel');
+  assert.equal(b.savedOn, '2026-05-01');
+});

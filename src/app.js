@@ -721,7 +721,7 @@ function download(text, name, type) {
   URL.revokeObjectURL(a.href);
 }
 
-$('#export').addEventListener('click', () => download(toCsv(store.apps), `jobtrail-${today()}.csv`, 'text/csv'));
+$('#export').addEventListener('click', () => download(toCsv(store.apps, { scoreOf: (a) => ghostOf(a).score }), `jobtrail-${today()}.csv`, 'text/csv'));
 $('#ics').addEventListener('click', () => download(interviewsIcs(upcomingInterviews(store.apps, today())), 'jobtrail-interviews.ics', 'text/calendar'));
 $('#backup-nudge').addEventListener('click', (e) => {
   if (e.target.id === 'backup-now') $('#backup').click();
