@@ -550,7 +550,13 @@ $('#filter').addEventListener('change', (e) => {
   savePrefs();
   renderTable();
 });
-$('#search').addEventListener('input', renderTable);
+// Small lists update instantly; big ones wait for a pause in typing.
+let searchTimer;
+$('#search').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  if (store.apps.length < 300) renderTable();
+  else searchTimer = setTimeout(renderTable, 150);
+});
 
 // ---------- row + agenda actions ----------
 document.addEventListener('click', async (e) => {

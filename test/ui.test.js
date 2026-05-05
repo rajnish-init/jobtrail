@@ -604,3 +604,12 @@ test('long lists render 100 rows at a time', async () => {
   ui.setValue('#search', 'co1');
   assert.ok(ui.$$('#apps tr').length <= 100);
 });
+
+test('search on a big list waits for a pause in typing', async () => {
+  const apps = Array.from({ length: 320 }, (_, i) => ({ id: `a${i}`, company: i === 7 ? 'Zebra' : `Co${i}`, role: 'Dev', status: 'applied', appliedOn: daysAgo(1), followUps: [] }));
+  const ui = await boot({ storage: { 'jobtrail.apps': apps } });
+  ui.setValue('#search', 'zeb');
+  assert.equal(ui.$$('#apps tr').length, 100, 'not re-rendered on the keystroke');
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal(ui.$$('#apps tr').length, 1);
+});
