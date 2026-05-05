@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 8081",
-    "test": "node --test test/"
+    "test": "node --test test/",
+    "test:tz": "TZ=Asia/Kolkata node --test test/ && TZ=America/Los_Angeles node --test test/"
   },
   "engines": {
     "node": ">=20"
