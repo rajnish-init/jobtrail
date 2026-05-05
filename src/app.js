@@ -127,6 +127,8 @@ function renderAgenda() {
   $('#ics').hidden = !upcoming.length;
   $('#ics').textContent = `Add ${upcoming.length === 1 ? 'interview' : `${upcoming.length} interviews`} to calendar`;
   const items = agenda(store.apps, new Date(), store.settings.rules);
+  // "(3) jobtrail" in the tab, so a pinned tab shows when something needs you.
+  document.title = `${items.length ? `(${items.length}) ` : ''}${DEMO ? 'jobtrail demo' : 'jobtrail'}`;
   if (!items.length) {
     $('#agenda').innerHTML = `<li class="empty">${store.apps.length ? 'Nothing needs you today.' : 'Add your first application to get started.'}</li>`;
     return;

@@ -625,3 +625,10 @@ test('settings show storage use, and a warning appears when nearly full', async 
   ui.$('#form').dispatchEvent(new ui.window.Event('submit', { cancelable: true }));
   assert.ok(ui.$$('#toasts .toast.error').some((t) => /over 80% full/.test(t.textContent)));
 });
+
+test('tab title shows how many things need attention', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  assert.match(ui.document.title, /^\(\d+\) jobtrail demo$/);
+  const calm = await boot();
+  assert.equal(calm.document.title, 'jobtrail');
+});
