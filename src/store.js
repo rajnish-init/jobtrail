@@ -73,6 +73,14 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
   return {
     load,
     key,
+    /** Approximate bytes used by the saved data (browsers store UTF-16: 2 bytes per code unit). */
+    usageBytes() {
+      try {
+        return (storage?.getItem(key) || '').length * 2;
+      } catch {
+        return 0;
+      }
+    },
     /** Run several changes, then save and re-render once. */
     batch(fn) {
       batching++;

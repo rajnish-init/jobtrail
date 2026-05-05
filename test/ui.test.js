@@ -613,3 +613,15 @@ test('search on a big list waits for a pause in typing', async () => {
   await new Promise((r) => setTimeout(r, 200));
   assert.equal(ui.$$('#apps tr').length, 1);
 });
+
+test('settings show storage use, and a warning appears when nearly full', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'a', company: 'Acme', role: 'Dev', status: 'applied', appliedOn: daysAgo(3), followUps: [], notes: 'x'.repeat(10000) }] } });
+  ui.click('#open-settings');
+  assert.match(ui.text('#storage-usage'), /about 20 KB of this browser's ~5 MB/);
+  ui.click('#settings-cancel');
+  const big = 'y'.repeat(2_200_000); // ~4.4 MB as UTF-16
+  ui.click('[data-edit="a"]');
+  ui.setValue('#form [name=notes]', big);
+  ui.$('#form').dispatchEvent(new ui.window.Event('submit', { cancelable: true }));
+  assert.ok(ui.$$('#toasts .toast.error').some((t) => /over 80% full/.test(t.textContent)));
+});

@@ -30,8 +30,21 @@ const DEMO = new URLSearchParams(location.search).has('demo');
 const store = createStore({ storage: safeStorage(), key: DEMO ? 'jobtrail.demo' : undefined });
 store.load();
 let storageWarned = false;
+// Browsers allow roughly 5 MB per site. Long pasted job descriptions are what fill it.
+const QUOTA = 5 * 1024 * 1024;
+let nearlyFullWarned = false;
 store.subscribe((change) => {
-  if (change.type !== 'error') return render();
+  if (change.type !== 'error') {
+    if (!nearlyFullWarned && store.usageBytes() > QUOTA * 0.8) {
+      nearlyFullWarned = true;
+      toast('Browser storage is over 80% full. Download a backup, and consider deleting old closed applications or long job descriptions.', {
+        tone: 'error',
+        timeout: 0,
+        action: { label: 'Download backup', run: () => $('#backup').click() },
+      });
+    }
+    return render();
+  }
   // Persisting failed (private mode, storage blocked or full). Say so once, and offer a backup.
   if (storageWarned) return;
   storageWarned = true;
@@ -602,6 +615,8 @@ function fillSettings(s) {
   for (const k of RULE_KEYS) settingsForm.elements[k].value = s.rules[k];
   settingsForm.elements.weeklyGoal.value = s.weeklyGoal || 0;
   settingsForm.elements.theme.value = prefs.theme || 'system';
+  const used = store.usageBytes();
+  $('#storage-usage').textContent = `Your data uses about ${used < 1024 * 1024 ? `${Math.max(1, Math.round(used / 1024))} KB` : `${(used / 1024 / 1024).toFixed(1)} MB`} of this browser's ~5 MB.`;
 }
 
 function showDialog(dlg) {
