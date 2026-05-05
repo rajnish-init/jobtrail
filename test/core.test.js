@@ -252,3 +252,15 @@ test('CSV import reads location, work mode and contact email', () => {
   assert.equal(back[0].workMode, 'hybrid');
   assert.equal(back[0].contactEmail, 'hr@acme.test');
 });
+
+test('outcomes groups closed applications by how far they got', async () => {
+  const { outcomes } = await import('../src/followup.js');
+  const o = outcomes([
+    { status: 'ghosted', appliedOn: daysAgo(30) },
+    { status: 'rejected', appliedOn: daysAgo(30), respondedOn: daysAgo(20) },
+    { status: 'rejected', appliedOn: daysAgo(30), respondedOn: daysAgo(20), history: [{ to: 'interviewing' }] },
+    { status: 'applied', appliedOn: daysAgo(3) },
+    { status: 'withdrawn' },
+  ]);
+  assert.deepEqual(o, { 'No reply': 1, 'After a reply': 1, 'After interviewing': 1 });
+});

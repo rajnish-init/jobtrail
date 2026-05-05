@@ -1,5 +1,5 @@
 import { ghostScore } from './ghost.js';
-import { STATUSES, agenda, stats, DEFAULT_RULES } from './followup.js';
+import { STATUSES, agenda, stats, outcomes, DEFAULT_RULES } from './followup.js';
 import { toCsv, fromCsv, toBackup, fromBackup, settingsFromBackup, mergeById, withoutDuplicates, findSimilar } from './io.js';
 import { esc, safeUrl, mailtoLink } from './util.js';
 import { addDays, daysBetween } from './dates.js';
@@ -114,6 +114,22 @@ function renderInsights() {
       return `<tr><th scope="row">${label}</th><td class="num">${n}</td><td class="bar-cell"><span class="bar" style="width:${Math.round(p * 100)}%"></span><span class="pct">${pct(p)}</span></td></tr>`;
     })
     .join('');
+  const o = outcomes(store.apps);
+  const closed = Object.values(o).reduce((x, y) => x + y, 0);
+  $('#outcomes').innerHTML = closed
+    ? Object.entries(o)
+        .map(([label, n]) => `<tr><th scope="row">${label}</th><td class="num">${n}</td><td class="bar-cell"><span class="bar" style="width:${Math.round((n / closed) * 100)}%"></span><span class="pct">${pct(n / closed)}</span></td></tr>`)
+        .join('')
+    : '<tr><td class="empty">Nothing closed yet.</td></tr>';
+  const top = closed >= 5 ? Object.entries(o).sort((a, b) => b[1] - a[1])[0][0] : null;
+  $('#outcome-tip').textContent =
+    top === 'No reply'
+      ? 'Most end without a reply. Tailoring your resume, applying earlier, or getting referrals usually helps more than applying to more jobs.'
+      : top === 'After interviewing'
+        ? 'You get interviews but not offers. Practising interviews and asking for feedback is where to focus.'
+        : top === 'After a reply'
+          ? 'Most end after a first call. Check how you pitch yourself in screens, and your salary expectations.'
+          : '';
   const src = Object.entries(s.bySource).sort((a, b) => b[1].sent - a[1].sent);
   $('#sources').innerHTML = src.length
     ? src

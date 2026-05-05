@@ -646,3 +646,10 @@ test('backup reminder appears with enough data and goes away after a backup', as
   const few = await boot({ storage: { 'jobtrail.apps': apps.slice(0, 2) } });
   assert.ok(few.$('#backup-nudge').hidden);
 });
+
+test('insights explain where closed applications ended', async () => {
+  const apps = Array.from({ length: 6 }, (_, i) => ({ id: `g${i}`, company: `C${i}`, role: 'Dev', status: 'ghosted', appliedOn: daysAgo(40), followUps: [] }));
+  const ui = await boot({ storage: { 'jobtrail.apps': apps } });
+  assert.deepEqual([...ui.$('#outcomes tr').cells].map((c) => ui.text(c)), ['No reply', '6', '100%']);
+  assert.match(ui.text('#outcome-tip'), /end without a reply/);
+});

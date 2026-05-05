@@ -121,6 +121,21 @@ export function reached(app, stage) {
   return (app.history || []).some((e) => order.indexOf(e.to) >= at);
 }
 
+/**
+ * For closed applications: how far did they get? Tells you whether the problem is
+ * getting replies (resume, targeting) or converting interviews.
+ */
+export function outcomes(apps) {
+  const out = { 'No reply': 0, 'After a reply': 0, 'After interviewing': 0 };
+  for (const a of apps) {
+    if (!['rejected', 'ghosted', 'withdrawn'].includes(a.status) || !a.appliedOn) continue;
+    if (reached(a, 'interviewing')) out['After interviewing']++;
+    else if (a.respondedOn || reached(a, 'screening')) out['After a reply']++;
+    else out['No reply']++;
+  }
+  return out;
+}
+
 export function stats(apps, today = new Date()) {
   const sent = apps.filter((a) => a.appliedOn);
   const responded = sent.filter((a) => a.respondedOn || ['screening', 'interviewing', 'offer', 'rejected'].includes(a.status));
