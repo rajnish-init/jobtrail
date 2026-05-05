@@ -550,3 +550,16 @@ test('first run shows a welcome card instead of empty stats', async () => {
   assert.ok(ui.$('#welcome').hidden);
   assert.ok(!ui.$('#stats').hidden);
 });
+
+test('demo mode never touches the real list', async () => {
+  const real = [{ id: 'mine', company: 'My Co', role: 'Dev', status: 'applied', appliedOn: daysAgo(2), followUps: [] }];
+  const ui = await boot({ url: 'http://localhost/?demo', storage: { 'jobtrail.apps': real } });
+  assert.ok(!ui.$('#demo-banner').hidden);
+  assert.match(ui.text('#apps'), /Globex/);
+  assert.doesNotMatch(ui.text('#apps'), /My Co/);
+  ui.setValue('[data-row-status]', 'withdrawn', 'change');
+  assert.deepEqual(JSON.parse(ui.window.localStorage.getItem('jobtrail.apps')), real, 'real data untouched');
+  const back = await boot({ storage: { 'jobtrail.apps': real } });
+  assert.ok(back.$('#demo-banner').hidden);
+  assert.match(back.text('#apps'), /My Co/);
+});

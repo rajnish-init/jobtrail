@@ -50,7 +50,7 @@ export async function boot(opts = {}) {
     const b = downloads.filter((d) => d.blob).pop();
     return b ? b.blob.text() : null;
   };
-  const stored = (key = 'jobtrail.apps') => {
+  const stored = (key = /[?&]demo/.test(opts.url || '') ? 'jobtrail.demo' : 'jobtrail.apps') => {
     const v = JSON.parse(w.localStorage.getItem(key));
     return Array.isArray(v) ? v : v?.apps;
   };

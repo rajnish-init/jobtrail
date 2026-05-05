@@ -24,7 +24,9 @@ function safeStorage() {
   }
 }
 
-const store = createStore({ storage: safeStorage() });
+// ?demo runs on its own storage key, so sample data never mixes with your real list.
+const DEMO = new URLSearchParams(location.search).has('demo');
+const store = createStore({ storage: safeStorage(), key: DEMO ? 'jobtrail.demo' : undefined });
 store.load();
 let storageWarned = false;
 store.subscribe((change) => {
@@ -606,7 +608,12 @@ $('#import').addEventListener('change', async (e) => {
 });
 
 // ---------- demo data ----------
-if (new URLSearchParams(location.search).has('demo') && !store.apps.length) {
+if (DEMO) {
+  $('#demo-banner').hidden = false;
+  // Fresh sample every visit, so the dates stay realistic.
+  store.replaceAll([]);
+}
+if (DEMO && !store.apps.length) {
   const ago = (n) => addDays(today(), -n);
   store.replaceAll([
     { id: uid(), company: 'Northwind', role: 'Backend Engineer', status: 'interviewing', source: 'Referral', appliedOn: ago(21), respondedOn: ago(16), lastContactOn: ago(6), nextInterview: `${ago(-1)}T15:00`, interviewNote: 'System design with Priya', contactName: 'Priya Shah', followUps: [], ghost: { postedOn: ago(3), salaryListed: true, hiringManagerNamed: true } },

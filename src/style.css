@@ -207,3 +207,6 @@ kbd { font: 0.85em ui-monospace, Menlo, monospace; border: 1px solid var(--line)
 .welcome .actions { margin: 12px 0; }
 .muted { color: var(--muted); }
 .small { font-size: 0.85rem; }
+
+.demo-banner { background: var(--accent); color: var(--accent-ink); text-align: center; padding: 8px 16px; font-size: 0.9rem; }
+.demo-banner a { color: inherit; font-weight: 600; }
