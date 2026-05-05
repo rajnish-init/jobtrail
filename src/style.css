@@ -10,6 +10,7 @@
   --med: #b45309;
   --high: #b91c1c;
   --danger: #b91c1c; /* background for white text */
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {

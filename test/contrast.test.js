@@ -68,3 +68,10 @@ test('print styles hide controls and keep the data', () => {
   assert.match(print, /\.actions[^{]*\{ display: none !important; \}/);
   assert.match(print, /#table-view \{ display: block !important; \}/);
 });
+
+test('native controls follow the chosen theme', () => {
+  const rootBlock = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')));
+  assert.match(rootBlock, /color-scheme: light;/);
+  const manual = css.slice(css.indexOf(':root[data-theme="dark"]'));
+  assert.match(manual.slice(0, manual.indexOf('}')), /color-scheme: dark;/);
+});
