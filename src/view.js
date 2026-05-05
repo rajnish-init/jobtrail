@@ -69,5 +69,11 @@ export function sortApps(apps, { key = 'applied', dir = 'desc', scoreOf = () => 
     ghost: (a, b) => scoreOf(a) - scoreOf(b),
   }[key] || (() => 0);
   const sign = dir === 'asc' ? 1 : -1;
+  if (key === 'ghost') {
+    // Score each application once rather than on every comparison (n log n -> n).
+    const scored = apps.map((a) => [scoreOf(a), a]);
+    scored.sort(([x, a], [y, b]) => sign * (x - y) || dateOf(b).localeCompare(dateOf(a)));
+    return scored.map(([, a]) => a);
+  }
   return [...apps].sort((a, b) => sign * cmp(a, b) || dateOf(b).localeCompare(dateOf(a)));
 }

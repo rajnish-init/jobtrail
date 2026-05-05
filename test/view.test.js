@@ -56,3 +56,12 @@ test('boardColumns groups open stages and lumps closed ones together', async () 
   assert.deepEqual(Object.keys(cols), ['saved', 'applied', 'screening', 'interviewing', 'offer', 'closed']);
   assert.equal(cols.closed.length, 2);
 });
+
+test('sorting by ghost score calls the scorer once per application', async () => {
+  const { sortApps } = await import('../src/view.js');
+  const list = Array.from({ length: 200 }, (_, i) => ({ id: i, s: (i * 37) % 101, appliedOn: '2026-05-01' }));
+  let calls = 0;
+  const out = sortApps(list, { key: 'ghost', dir: 'desc', scoreOf: (a) => (calls++, a.s) });
+  assert.equal(calls, 200);
+  for (let i = 1; i < out.length; i++) assert.ok(out[i - 1].s >= out[i].s);
+});

@@ -49,7 +49,16 @@ window.addEventListener('storage', (e) => {
 });
 let editing = null;
 
-const ghostOf = (a) => ghostScore({ ...(a.ghost || {}), salary: a.salary }, today());
+// Ghost scores are cached per application and day; the signature catches in-place edits.
+const ghostCache = new WeakMap();
+function ghostOf(a) {
+  const sig = `${today()}|${a.salary || ''}|${JSON.stringify(a.ghost || {})}`;
+  const hit = ghostCache.get(a);
+  if (hit && hit.sig === sig) return hit.g;
+  const g = ghostScore({ ...(a.ghost || {}), salary: a.salary }, today());
+  ghostCache.set(a, { sig, g });
+  return g;
+}
 
 function render() {
   // First run: a welcome card instead of empty stats and tables.
