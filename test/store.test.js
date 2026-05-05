@@ -119,3 +119,16 @@ test('snapshot + revert undo a change completely', () => {
   assert.equal(now.respondedOn, undefined);
   assert.equal(now.history.length, 1);
 });
+
+test('batch saves and notifies once', () => {
+  const storage = memoryStorage();
+  const s = createStore({ storage, clock });
+  const seen = [];
+  s.subscribe((c) => seen.push(c.type));
+  s.batch(() => {
+    s.add({ company: 'A', role: 'R' });
+    s.add({ company: 'B', role: 'R' });
+  });
+  assert.deepEqual(seen, ['batch']);
+  assert.equal(storage.dump('jobtrail.apps').apps.length, 2);
+});

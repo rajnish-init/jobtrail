@@ -195,7 +195,7 @@ kbd { font: 0.85em ui-monospace, Menlo, monospace; border: 1px solid var(--line)
 @media print {
   :root { --bg: #fff; --card: #fff; --ink: #000; --muted: #444; --line: #bbb; }
   body { font-size: 11pt; }
-  .actions, .skip, #toasts, dialog, .seg, #search, #filter, .btns, td.actions, th:last-child, #ics, footer, .ghost-btn, details:not([open]) > :not(summary) { display: none !important; }
+  .actions, .skip, #toasts, dialog, .sel, .bulk, #demo-banner, .seg, #search, #filter, .btns, td.actions, th:last-child, #ics, footer, .ghost-btn, details:not([open]) > :not(summary) { display: none !important; }
   .card, .stat { border-color: #bbb; break-inside: avoid; box-shadow: none; }
   #board { display: none !important; }
   #table-view { display: block !important; }
@@ -210,3 +210,7 @@ kbd { font: 0.85em ui-monospace, Menlo, monospace; border: 1px solid var(--line)
 
 .demo-banner { background: var(--accent); color: var(--accent-ink); text-align: center; padding: 8px 16px; font-size: 0.9rem; }
 .demo-banner a { color: inherit; font-weight: 600; }
+
+.sel { width: 28px; }
+.bulk { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 10px; margin-top: 8px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+label.inline { flex-direction: row; align-items: center; gap: 6px; color: var(--ink); }

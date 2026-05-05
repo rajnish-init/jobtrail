@@ -270,15 +270,17 @@ function renderTable() {
   }
   if (!rows.length) {
     const what = query.trim() ? `matching “${esc(query.trim())}”` : '';
-    $('#apps').innerHTML = `<tr><td colspan="5" class="empty">No ${f === 'all' ? '' : f + ' '}applications ${what}.</td></tr>`;
+    $('#apps').innerHTML = `<tr><td colspan="6" class="empty">No ${f === 'all' ? '' : f + ' '}applications ${what}.</td></tr>`;
     return;
   }
+  shown = rows.map((a) => a.id);
   $('#apps').innerHTML = rows
     .map((a) => {
       const g = ghostOf(a);
       const href = safeUrl(a.url);
       const title = href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(a.role)}</a>` : esc(a.role);
-      return `<tr>
+      return `<tr${selected.has(a.id) ? ' class="selected"' : ''}>
+        <td class="sel"><input type="checkbox" data-select="${a.id}" ${selected.has(a.id) ? 'checked' : ''} aria-label="Select ${esc(a.role)} at ${esc(a.company)}"></td>
         <td>${title}<div class="co">${[a.company, a.location, MODE[a.workMode], a.source].filter(Boolean).map(esc).join(' · ')}</div></td>
         <td><select data-row-status="${a.id}" aria-label="Status for ${esc(a.role)} at ${esc(a.company)}">${STATUSES.map((s) => `<option ${s === a.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
         <td data-label="Applied">${fmt(a.appliedOn)}</td>
@@ -287,7 +289,62 @@ function renderTable() {
       </tr>`;
     })
     .join('');
+  renderBulk();
 }
+
+// ---------- bulk selection ----------
+const selected = new Set();
+let shown = [];
+$('#bulk-status').innerHTML += STATUSES.map((s) => `<option value="${s}">${s}</option>`).join('');
+
+function renderBulk() {
+  for (const id of [...selected]) if (!store.find(id)) selected.delete(id);
+  const n = selected.size;
+  $('#bulk').hidden = n === 0 || view !== 'table';
+  $('#bulk-count').textContent = `${n} selected`;
+  const all = $('#select-all');
+  const visibleSel = shown.filter((id) => selected.has(id)).length;
+  all.checked = shown.length > 0 && visibleSel === shown.length;
+  all.indeterminate = visibleSel > 0 && visibleSel < shown.length;
+}
+
+document.addEventListener('change', (e) => {
+  const id = e.target.dataset?.select;
+  if (id) {
+    if (e.target.checked) selected.add(id);
+    else selected.delete(id);
+    e.target.closest('tr')?.classList.toggle('selected', e.target.checked);
+    renderBulk();
+  } else if (e.target.id === 'select-all') {
+    for (const sid of shown) e.target.checked ? selected.add(sid) : selected.delete(sid);
+    renderTable();
+  }
+});
+
+$('#bulk-status').addEventListener('change', (e) => {
+  const status = e.target.value;
+  if (!status) return;
+  const ids = [...selected];
+  const before = ids.map((id) => store.snapshot(id));
+  store.batch(() => ids.forEach((id) => store.setStatus(id, status)));
+  e.target.value = '';
+  toast(`Marked ${ids.length} as ${status}`, { action: { label: 'Undo', run: () => store.batch(() => before.forEach((s) => store.revert(s))) } });
+});
+
+$('#bulk-delete').addEventListener('click', () => {
+  const removed = store.apps.map((a, i) => [a, i]).filter(([a]) => selected.has(a.id));
+  store.batch(() => removed.forEach(([a]) => store.remove(a.id)));
+  selected.clear();
+  renderBulk();
+  toast(`Deleted ${removed.length} application${removed.length === 1 ? '' : 's'}`, {
+    action: { label: 'Undo', run: () => store.batch(() => removed.forEach(([a, i]) => store.restore(a, i))) },
+  });
+});
+
+$('#bulk-clear').addEventListener('click', () => {
+  selected.clear();
+  renderTable();
+});
 
 // ---------- dialogs: focus in on open, back where it came from on close ----------
 const returnFocus = new WeakMap();

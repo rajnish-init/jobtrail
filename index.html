@@ -85,11 +85,18 @@
           <button type="button" id="view-board" aria-pressed="false">Board</button>
         </div>
       </div>
+      <div id="bulk" class="bulk" role="region" aria-label="Bulk actions" hidden>
+        <span id="bulk-count"></span>
+        <label class="inline">Set status <select id="bulk-status"><option value="">Choose…</option></select></label>
+        <button type="button" id="bulk-delete">Delete</button>
+        <button type="button" id="bulk-clear" class="ghost-btn">Clear selection</button>
+      </div>
       <div id="board" class="board" hidden></div>
       <div class="table-wrap" id="table-view">
         <table>
           <caption class="sr-only">Your applications. Column headers sort the table.</caption>
           <thead><tr>
+            <th scope="col" class="sel"><input type="checkbox" id="select-all" aria-label="Select all shown applications"></th>
             <th scope="col" data-sort="role"><button type="button">Role</button></th>
             <th scope="col" data-sort="status"><button type="button">Status</button></th>
             <th scope="col" data-sort="applied" aria-sort="descending"><button type="button">Applied</button></th>

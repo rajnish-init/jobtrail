@@ -49,7 +49,9 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
     for (const fn of listeners) fn(change);
   }
 
+  let batching = 0;
   function commit(change) {
+    if (batching) return;
     persist();
     emit(change);
   }
@@ -71,6 +73,16 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
   return {
     load,
     key,
+    /** Run several changes, then save and re-render once. */
+    batch(fn) {
+      batching++;
+      try {
+        return fn();
+      } finally {
+        batching--;
+        if (!batching) commit({ type: 'batch' });
+      }
+    },
     /** Another tab changed storage: pick up its data instead of later overwriting it. */
     reload() {
       load();

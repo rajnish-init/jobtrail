@@ -204,7 +204,7 @@ test('filter menu shows counts and can pick a single status', async () => {
 
 test('clicking a column header sorts and updates aria-sort', async () => {
   const ui = await boot({ url: 'http://localhost/?demo' });
-  const roles = () => ui.$$('#apps tr td:first-child').map((td) => td.firstChild.textContent.trim());
+  const roles = () => ui.$$('#apps tr td:nth-child(2)').map((td) => td.firstChild.textContent.trim());
   ui.click('th[data-sort="ghost"] button');
   assert.equal(roles()[0], 'Software Engineer II');
   assert.equal(ui.$('th[data-sort="ghost"]').getAttribute('aria-sort'), 'descending');
@@ -562,4 +562,24 @@ test('demo mode never touches the real list', async () => {
   const back = await boot({ storage: { 'jobtrail.apps': real } });
   assert.ok(back.$('#demo-banner').hidden);
   assert.match(back.text('#apps'), /My Co/);
+});
+
+test('bulk select, change status and delete with undo', async () => {
+  const apps = ['A', 'B', 'C'].map((c, i) => ({ id: c, company: c, role: 'Dev', status: 'applied', appliedOn: daysAgo(i + 1), followUps: [] }));
+  const ui = await boot({ storage: { 'jobtrail.apps': apps } });
+  assert.ok(ui.$('#bulk').hidden);
+  ui.setValue('[data-select="A"]', true, 'change');
+  ui.setValue('[data-select="B"]', true, 'change');
+  assert.equal(ui.text('#bulk-count'), '2 selected');
+  assert.ok(ui.$('#select-all').indeterminate);
+  ui.setValue('#bulk-status', 'withdrawn', 'change');
+  assert.deepEqual(ui.stored().map((a) => a.status), ['withdrawn', 'withdrawn', 'applied']);
+  ui.click(ui.$$('#toasts button').find((b) => b.textContent === 'Undo'));
+  assert.deepEqual(ui.stored().map((a) => a.status), ['applied', 'applied', 'applied']);
+  ui.setValue('#select-all', true, 'change');
+  assert.equal(ui.text('#bulk-count'), '3 selected');
+  ui.click('#bulk-delete');
+  assert.equal(ui.stored().length, 0);
+  ui.click(ui.$$('#toasts button').filter((b) => b.textContent === 'Undo').at(-1));
+  assert.deepEqual(ui.stored().map((a) => a.id), ['A', 'B', 'C']);
 });
