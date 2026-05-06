@@ -722,3 +722,18 @@ test('notes can be deleted from the timeline', async () => {
   assert.doesNotMatch(ui.text('#timeline'), /oops/);
   assert.equal(ui.stored()[0].history.length, 1);
 });
+
+test('"Add another role here" starts a new application at the same company', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'a', company: 'Acme', role: 'Backend', contactName: 'Sam', location: 'Pune', status: 'interviewing', appliedOn: daysAgo(9), notes: 'secret', followUps: [] }] } });
+  ui.click('#add');
+  assert.ok(ui.$('#sibling').hidden, 'not offered for a brand new application');
+  ui.click('[data-edit="a"]');
+  ui.click('#sibling');
+  assert.equal(ui.$('#form-title').textContent, 'Add application');
+  assert.equal(ui.$('#form [name=company]').value, 'Acme');
+  assert.equal(ui.$('#form [name=contactName]').value, 'Sam');
+  assert.equal(ui.$('#form [name=role]').value, '');
+  assert.equal(ui.$('#form [name=notes]').value, '');
+  assert.equal(ui.$('#form [name=status]').value, 'applied');
+  assert.equal(ui.document.activeElement.name, 'role');
+});

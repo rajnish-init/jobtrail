@@ -453,7 +453,9 @@ const FIELDS = ['company', 'role', 'url', 'source', 'status', 'appliedOn', 'last
 const form = $('#form');
 form.elements.status.innerHTML = STATUSES.map((s) => `<option>${s}</option>`).join('');
 
-function openEditor(app) {
+const SHARED = ['company', 'source', 'location', 'workMode', 'contactName', 'contactEmail'];
+
+function openEditor(app, prefill = null) {
   editing = app?.id || null;
   $('#form-title').textContent = app ? 'Edit application' : 'Add application';
   form.reset();
@@ -461,7 +463,8 @@ function openEditor(app) {
   delete $('#dup-warning').dataset.for;
   // Things that already happened can't be in the future (a typo there breaks every day count).
   for (const k of ['appliedOn', 'lastContactOn']) form.elements[k].max = today();
-  const a = app || { status: 'applied', appliedOn: today() };
+  const a = app || { status: 'applied', appliedOn: today(), ...(prefill || {}) };
+  $('#sibling').hidden = !app;
   for (const k of FIELDS) {
     form.elements[k].value = a[k] || '';
   }
@@ -613,6 +616,15 @@ form.addEventListener('submit', (e) => {
   if (editing) store.update(editing, data);
   else store.add(data);
   closeEditor();
+});
+
+// Same company, different role: carry over what's shared and start the rest fresh.
+$('#sibling').addEventListener('click', () => {
+  if (!confirmDiscard()) return;
+  const from = store.find(editing);
+  const prefill = Object.fromEntries(SHARED.map((k) => [k, from?.[k] || '']));
+  openEditor(null, prefill);
+  form.elements.role.focus();
 });
 
 $('#cancel').addEventListener('click', () => {
