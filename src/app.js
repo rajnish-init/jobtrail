@@ -175,7 +175,7 @@ function renderAgenda() {
         : '';
       const btns =
         action.kind === 'follow-up'
-          ? `${action.template ? `<a aria-describedby="who-${app.id}" class="btn small" href="${esc(mailtoLink(app.contactEmail, action.template.subject, action.template.body))}">${app.contactEmail ? 'Email ' + esc(app.contactName || app.contactEmail) : 'Open in email app'}</a><button aria-describedby="who-${app.id}" class="small" data-copy="${app.id}">Copy email</button>` : ''}<button aria-describedby="who-${app.id}" class="small" data-followed="${app.id}">I followed up</button>`
+          ? `${action.template ? `<a aria-describedby="who-${app.id}" class="btn small" href="${esc(mailtoLink(app.contactEmail, action.template.subject, action.template.body))}">${app.contactEmail ? 'Email ' + esc(app.contactName || app.contactEmail) : 'Open in email app'}</a><button aria-describedby="who-${app.id}" class="small" data-copy="${app.id}">Copy email</button>` : ''}<button aria-describedby="who-${app.id}" class="small" data-followed="${app.id}">I followed up</button>${app.status === 'applied' ? `<button aria-describedby="who-${app.id}" class="small" data-replied="${app.id}">They replied</button>` : ''}`
           : action.kind === 'close'
             ? `<button aria-describedby="who-${app.id}" class="small" data-status="${app.id}:ghosted">Mark ghosted</button>`
             : action.kind === 'decide'
@@ -633,6 +633,11 @@ document.addEventListener('click', async (e) => {
     const i = store.apps.findIndex((a) => a.id === t.dataset.del);
     const removed = store.remove(t.dataset.del);
     if (removed) toast(`Deleted ${removed.role} at ${removed.company}`, { action: { label: 'Undo', run: () => store.restore(removed, i) } });
+  } else if (t.dataset.replied) {
+    const before = store.snapshot(t.dataset.replied);
+    const app = store.setStatus(t.dataset.replied, 'screening');
+    toast(`Moved ${app.role} at ${app.company} to screening`, { action: { label: 'Undo', run: () => store.revert(before) } });
+    openEditor(store.find(app.id)); // most replies come with a call to schedule
   } else if (t.dataset.snooze) {
     const before = store.snapshot(t.dataset.snooze);
     const app = store.snooze(t.dataset.snooze, 3);

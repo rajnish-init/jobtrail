@@ -703,3 +703,13 @@ test('rows that need action carry a badge matching the today list', async () => 
   assert.equal(ui.text(row('Northwind').querySelector('.due')), 'interview soon');
   assert.equal(ui.text(row('Initech').querySelector('.due')), 'gone quiet');
 });
+
+test('"They replied" moves an application to screening and opens it', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'g', company: 'Globex', role: 'SRE', status: 'applied', appliedOn: daysAgo(9), followUps: [] }] } });
+  ui.click('[data-replied="g"]');
+  const [a] = ui.stored();
+  assert.equal(a.status, 'screening');
+  assert.equal(a.respondedOn, daysAgo(0));
+  assert.ok(ui.$('#editor').hasAttribute('open'));
+  assert.ok(!ui.$('#form [name=nextInterview]').closest('label').hidden, 'interview fields are ready to fill');
+});
