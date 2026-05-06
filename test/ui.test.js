@@ -674,3 +674,10 @@ test('cancelling an edited form asks first; an untouched one just closes', async
   ui.click('#cancel');
   assert.ok(!ui.$('#editor').hasAttribute('open'));
 });
+
+test('drafted emails are signed with your name once it is set', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': { version: 3, settings: { yourName: 'Rajnish' }, apps: [{ id: 'g', company: 'Globex', role: 'SRE', status: 'applied', appliedOn: daysAgo(9), followUps: [] }] } } });
+  assert.match(ui.text('#agenda pre'), /Best, Rajnish$/);
+  const href = decodeURIComponent(ui.$$('#agenda a').find((a) => a.href.startsWith('mailto:')).getAttribute('href'));
+  assert.match(href, /Best,\nRajnish\n$/);
+});

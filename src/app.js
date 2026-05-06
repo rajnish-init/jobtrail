@@ -150,12 +150,18 @@ function renderBackupNudge() {
   }
 }
 
+/** Add the user's name under the sign-off ("Best,") if they've set one. */
+function signed(tpl) {
+  const name = store.settings.yourName;
+  return tpl && name ? { ...tpl, body: tpl.body.replace(/,\n$/, `,\n${name}\n`) } : tpl;
+}
+
 function renderAgenda() {
   renderBackupNudge();
   const upcoming = upcomingInterviews(store.apps, today());
   $('#ics').hidden = !upcoming.length;
   $('#ics').textContent = `Add ${upcoming.length === 1 ? 'interview' : `${upcoming.length} interviews`} to calendar`;
-  const items = agenda(store.apps, new Date(), store.settings.rules);
+  const items = agenda(store.apps, new Date(), store.settings.rules).map((x) => ({ ...x, action: { ...x.action, template: signed(x.action.template) } }));
   // "(3) jobtrail" in the tab, so a pinned tab shows when something needs you.
   document.title = `${items.length ? `(${items.length}) ` : ''}${DEMO ? 'jobtrail demo' : 'jobtrail'}`;
   if (!items.length) {
@@ -635,7 +641,7 @@ document.addEventListener('click', async (e) => {
     store.setStatus(id, status);
   } else if (t.dataset.copy) {
     const item = agenda(store.apps, new Date(), store.settings.rules).find((x) => x.app.id === t.dataset.copy);
-    const tpl = item?.action.template;
+    const tpl = signed(item?.action.template);
     if (!tpl) return;
     try {
       await navigator.clipboard.writeText(`Subject: ${tpl.subject}\n\n${tpl.body}`);
@@ -659,6 +665,7 @@ const RULE_KEYS = Object.keys(DEFAULT_RULES);
 function fillSettings(s) {
   for (const k of RULE_KEYS) settingsForm.elements[k].value = s.rules[k];
   settingsForm.elements.weeklyGoal.value = s.weeklyGoal || 0;
+  settingsForm.elements.yourName.value = s.yourName || '';
   settingsForm.elements.theme.value = prefs.theme || 'system';
   const used = store.usageBytes();
   $('#storage-usage').textContent = `Your data uses about ${used < 1024 * 1024 ? `${Math.max(1, Math.round(used / 1024))} KB` : `${(used / 1024 / 1024).toFixed(1)} MB`} of this browser's ~5 MB.`;
@@ -676,12 +683,12 @@ $('#open-settings').addEventListener('click', () => {
   showDialog($('#settings'));
 });
 $('#settings-cancel').addEventListener('click', () => hideDialog($('#settings')));
-$('#settings-reset').addEventListener('click', () => fillSettings({ rules: DEFAULT_RULES, weeklyGoal: 0 }));
+$('#settings-reset').addEventListener('click', () => fillSettings({ ...store.settings, rules: DEFAULT_RULES, weeklyGoal: 0 }));
 settingsForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const rules = {};
   for (const k of RULE_KEYS) rules[k] = Math.max(0, Math.round(Number(settingsForm.elements[k].value) || DEFAULT_RULES[k]));
-  store.updateSettings({ rules, weeklyGoal: Math.max(0, Math.round(Number(settingsForm.elements.weeklyGoal.value) || 0)) });
+  store.updateSettings({ rules, weeklyGoal: Math.max(0, Math.round(Number(settingsForm.elements.weeklyGoal.value) || 0)), yourName: settingsForm.elements.yourName.value.trim() });
   // Theme is a per-device preference, not part of your data.
   prefs.theme = settingsForm.elements.theme.value;
   applyTheme(prefs.theme);

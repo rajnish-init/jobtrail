@@ -4,7 +4,7 @@ import { todayISO, addDays } from './dates.js';
 import { migrate, SCHEMA_VERSION } from './migrate.js';
 import { DEFAULT_RULES } from './followup.js';
 
-export const DEFAULT_SETTINGS = { rules: DEFAULT_RULES, weeklyGoal: 0 };
+export const DEFAULT_SETTINGS = { rules: DEFAULT_RULES, weeklyGoal: 0, yourName: '' };
 
 export const KEY = 'jobtrail.apps';
 const RESPONDED = ['screening', 'interviewing', 'offer', 'rejected'];
