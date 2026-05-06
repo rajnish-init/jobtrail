@@ -466,6 +466,7 @@ function openEditor(app) {
   updateGhostPreview();
   syncStatusFields();
   renderTimeline();
+  pristine = formState();
   openDialog($('#editor'), app ? form.elements.role : form.elements.company);
 }
 
@@ -518,6 +519,17 @@ $('#note-input').addEventListener('keydown', (e) => {
 function closeEditor() {
   closeDialog($('#editor'));
 }
+
+// Snapshot of the form when it opened, to tell whether there's anything to lose.
+let pristine = '';
+const formState = () => JSON.stringify([...form.elements].filter((el) => el.name).map((el) => (el.type === 'checkbox' ? el.checked : el.value)));
+function confirmDiscard() {
+  return formState() === pristine || confirm('Discard your changes to this application?');
+}
+// Esc fires "cancel" on the dialog.
+$('#editor').addEventListener('cancel', (e) => {
+  if (!confirmDiscard()) e.preventDefault();
+});
 
 function ghostFromForm() {
   const e = form.elements;
@@ -587,7 +599,9 @@ form.addEventListener('submit', (e) => {
   closeEditor();
 });
 
-$('#cancel').addEventListener('click', closeEditor);
+$('#cancel').addEventListener('click', () => {
+  if (confirmDiscard()) closeEditor();
+});
 $('#add').addEventListener('click', () => openEditor(null));
 $('#filter').addEventListener('change', (e) => {
   filterValue = e.target.value;

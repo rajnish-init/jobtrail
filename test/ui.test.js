@@ -653,3 +653,24 @@ test('insights explain where closed applications ended', async () => {
   assert.deepEqual([...ui.$('#outcomes tr').cells].map((c) => ui.text(c)), ['No reply', '6', '100%']);
   assert.match(ui.text('#outcome-tip'), /end without a reply/);
 });
+
+test('cancelling an edited form asks first; an untouched one just closes', async () => {
+  const ui = await boot();
+  let asked = 0;
+  ui.window.confirm = globalThis.confirm = () => (asked++, false);
+  ui.click('#add');
+  ui.click('#cancel');
+  assert.equal(asked, 0);
+  assert.ok(!ui.$('#editor').hasAttribute('open'));
+  ui.click('#add');
+  ui.setValue('#form [name=company]', 'Half typed');
+  ui.click('#cancel');
+  assert.equal(asked, 1);
+  assert.ok(ui.$('#editor').hasAttribute('open'), 'kept open when the user says no');
+  const esc = new ui.window.Event('cancel', { cancelable: true });
+  ui.$('#editor').dispatchEvent(esc);
+  assert.ok(esc.defaultPrevented, 'Esc is blocked too');
+  ui.window.confirm = globalThis.confirm = () => true;
+  ui.click('#cancel');
+  assert.ok(!ui.$('#editor').hasAttribute('open'));
+});
