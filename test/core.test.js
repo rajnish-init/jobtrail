@@ -297,3 +297,8 @@ test('CSV export neutralises spreadsheet formulas and import restores the text',
   assert.equal(back.company, '=cmd|calc');
   assert.equal(back.notes, '+44 20 7946 0000');
 });
+
+test('ghostScore does not penalise a missing salary when one was entered', () => {
+  assert.equal(ghostScore({ salaryListed: false, description: LONG }, '2026-05-01').score, 10);
+  assert.equal(ghostScore({ salaryListed: false, salary: '£60–70k', description: LONG }, '2026-05-01').score, 0);
+});

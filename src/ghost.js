@@ -59,7 +59,9 @@ export function ghostScore(job, today = todayISO()) {
   const range = salaryRange(job.salary);
   if (range && range[1] >= range[0] * 2) add(10, `Salary range is very wide (${job.salary.trim()}), often a sign of a catch-all posting.`);
 
-  if (job.salaryListed === false) add(10, 'No salary range, which is required by law in many places for real openings.');
+  // A salary you typed in means one was listed, whatever the checkbox says.
+  const salaryKnown = /\d/.test(String(job.salary || ''));
+  if (job.salaryListed === false && !salaryKnown) add(10, 'No salary range, which is required by law in many places for real openings.');
 
   const apps = num(job.applicants);
   if (apps != null && apps > 500) add(10, `${apps}+ applicants: even if real, the odds are long.`);
