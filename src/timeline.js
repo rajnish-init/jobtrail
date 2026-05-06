@@ -37,8 +37,9 @@ export function timeline(app) {
     for (const d of app.followUps || []) entries.push({ on: d, type: 'follow-up' });
     if (app.respondedOn) entries.push({ on: app.respondedOn, type: 'note', text: 'First response' });
   }
+  const fromHistory = Array.isArray(app.history) && app.history.length > 0;
   return entries
     .map((e, i) => ({ ...e, i, text: describe(e) }))
     .sort((a, b) => (b.on || '').localeCompare(a.on || '') || b.i - a.i)
-    .map(({ i, ...e }) => e);
+    .map(({ i, ...e }) => (fromHistory && e.type === 'note' ? { ...e, index: i } : e));
 }

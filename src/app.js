@@ -505,7 +505,7 @@ function renderTimeline() {
   $('#activity').hidden = !app;
   if (!app) return;
   $('#timeline').innerHTML = timeline(app)
-    .map((e) => `<li><time datetime="${esc(e.on)}">${fmt(e.on)}</time><span>${esc(e.text)}</span></li>`)
+    .map((e) => `<li><time datetime="${esc(e.on)}">${fmt(e.on)}</time><span>${esc(e.text)}</span>${e.index != null ? `<button type="button" class="note-del" data-note="${e.index}" aria-label="Delete note: ${esc(e.text)}">✕</button>` : ''}</li>`)
     .join('');
 }
 
@@ -518,6 +518,13 @@ function addNote() {
   input.focus();
 }
 $('#note-add').addEventListener('click', addNote);
+$('#timeline').addEventListener('click', (e) => {
+  const i = e.target.dataset.note;
+  if (i == null || !editing) return;
+  store.removeNote(editing, Number(i));
+  renderTimeline();
+  $('#note-input').focus();
+});
 $('#note-input').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     e.preventDefault(); // don't submit the whole form

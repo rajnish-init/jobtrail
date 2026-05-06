@@ -713,3 +713,12 @@ test('"They replied" moves an application to screening and opens it', async () =
   assert.ok(ui.$('#editor').hasAttribute('open'));
   assert.ok(!ui.$('#form [name=nextInterview]').closest('label').hidden, 'interview fields are ready to fill');
 });
+
+test('notes can be deleted from the timeline', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'a', company: 'Acme', role: 'Dev', status: 'applied', appliedOn: daysAgo(3), followUps: [], history: [{ on: daysAgo(3), type: 'created', to: 'applied' }, { on: daysAgo(1), type: 'note', text: 'oops' }] }] } });
+  ui.click('[data-edit="a"]');
+  assert.equal(ui.$$('#timeline .note-del').length, 1, 'only notes are deletable');
+  ui.click('#timeline .note-del');
+  assert.doesNotMatch(ui.text('#timeline'), /oops/);
+  assert.equal(ui.stored()[0].history.length, 1);
+});

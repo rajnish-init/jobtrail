@@ -224,3 +224,6 @@ button.danger { border-color: var(--danger); color: var(--high); }
 
 .due { font-size: 0.72rem; padding: 0 6px; border-radius: 99px; background: color-mix(in srgb, var(--med) 16%, transparent); color: var(--ink); white-space: nowrap; }
 .due.u3 { background: color-mix(in srgb, var(--high) 18%, transparent); }
+
+#timeline span { flex: 1; }
+.note-del { border: 0; background: none; color: var(--muted); padding: 0 4px; }

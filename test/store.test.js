@@ -141,3 +141,12 @@ test('replacing the next interview keeps the old one in history', () => {
   s.update(a.id, { notes: 'unrelated edit', nextInterview: '2026-06-08T15:00' });
   assert.equal(a.history.filter((e) => e.type === 'interview').length, 1, 'unchanged interview is not logged again');
 });
+
+test('removeNote deletes notes but never status history', () => {
+  const s = createStore({ storage: memoryStorage(), clock });
+  const a = s.add({ company: 'A', role: 'R' });
+  s.note(a.id, 'typo');
+  assert.equal(s.removeNote(a.id, 0), null, 'created entry is not a note');
+  assert.equal(s.removeNote(a.id, 1).text, 'typo');
+  assert.equal(a.history.length, 1);
+});

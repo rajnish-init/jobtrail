@@ -167,6 +167,14 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
       commit({ type: 'note', id });
       return app;
     },
+    /** Remove one of your own notes (other history entries are facts, so they stay). */
+    removeNote(id, index) {
+      const app = find(id);
+      if (!app || app.history?.[index]?.type !== 'note') return null;
+      const [gone] = app.history.splice(index, 1);
+      commit({ type: 'note', id });
+      return gone;
+    },
     remove(id) {
       const i = apps.findIndex((a) => a.id === id);
       if (i < 0) return null;
