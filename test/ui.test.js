@@ -681,3 +681,17 @@ test('drafted emails are signed with your name once it is set', async () => {
   const href = decodeURIComponent(ui.$$('#agenda a').find((a) => a.href.startsWith('mailto:')).getAttribute('href'));
   assert.match(href, /Best,\nRajnish\n$/);
 });
+
+test('delete all data wipes applications and settings, with undo', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': { version: 3, settings: { weeklyGoal: 9 }, apps: [{ id: 'a', company: 'Acme', role: 'Dev', status: 'applied', appliedOn: daysAgo(3), followUps: [] }] } } });
+  ui.click('#open-settings');
+  ui.click('#wipe');
+  const saved = JSON.parse(ui.window.localStorage.getItem('jobtrail.apps'));
+  assert.deepEqual(saved.apps, []);
+  assert.equal(saved.settings, undefined);
+  assert.ok(!ui.$('#welcome').hidden);
+  ui.click(ui.$$('#toasts button').find((b) => b.textContent === 'Undo'));
+  const back = JSON.parse(ui.window.localStorage.getItem('jobtrail.apps'));
+  assert.equal(back.apps.length, 1);
+  assert.equal(back.settings.weeklyGoal, 9);
+});

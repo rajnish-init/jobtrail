@@ -195,6 +195,20 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
       apps.push(...list);
       commit({ type: 'import', count: list.length });
     },
+    /** Everything (applications and settings), for undo after clearAll. */
+    dump() {
+      return JSON.parse(JSON.stringify({ extra, apps }));
+    },
+    clearAll() {
+      apps = [];
+      extra = {};
+      commit({ type: 'replace' });
+    },
+    undump(d) {
+      apps = d.apps;
+      extra = d.extra;
+      commit({ type: 'replace' });
+    },
     replaceAll(list) {
       apps = [...list];
       commit({ type: 'replace' });

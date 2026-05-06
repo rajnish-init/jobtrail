@@ -683,6 +683,14 @@ $('#open-settings').addEventListener('click', () => {
   showDialog($('#settings'));
 });
 $('#settings-cancel').addEventListener('click', () => hideDialog($('#settings')));
+$('#wipe').addEventListener('click', () => {
+  const n = store.apps.length;
+  if (!confirm(`Delete all ${n} application${n === 1 ? '' : 's'} and your settings from this browser?`)) return;
+  const before = store.dump();
+  store.clearAll();
+  hideDialog($('#settings'));
+  toast('All data deleted', { timeout: 15000, action: { label: 'Undo', run: () => store.undump(before) } });
+});
 $('#settings-reset').addEventListener('click', () => fillSettings({ ...store.settings, rules: DEFAULT_RULES, weeklyGoal: 0 }));
 settingsForm.addEventListener('submit', (e) => {
   e.preventDefault();

@@ -227,6 +227,11 @@
         <label>Applications per week (0 = no goal) <input name="weeklyGoal" type="number" min="0" max="200"></label>
       </fieldset>
       <p class="muted small" id="storage-usage"></p>
+      <details class="danger-zone">
+        <summary>Delete all my data</summary>
+        <p class="small">Removes every application and setting from this browser. Download a backup first if you might want it back.</p>
+        <button type="button" id="wipe" class="danger">Delete everything</button>
+      </details>
       <div class="dialog-actions">
         <button type="button" id="settings-reset">Reset to defaults</button>
         <button type="button" id="settings-cancel">Cancel</button>

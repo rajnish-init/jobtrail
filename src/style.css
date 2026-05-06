@@ -218,3 +218,6 @@ kbd { font: 0.85em ui-monospace, Menlo, monospace; border: 1px solid var(--line)
 label.inline { flex-direction: row; align-items: center; gap: 6px; color: var(--ink); }
 
 .more-row { text-align: center; margin-top: 10px; }
+
+.danger-zone summary { cursor: pointer; color: var(--high); font-size: 0.9rem; }
+button.danger { border-color: var(--danger); color: var(--high); }
