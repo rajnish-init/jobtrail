@@ -748,6 +748,18 @@ $('#copy-report').addEventListener('click', async () => {
 });
 $('#download-report').addEventListener('click', () => download(report(), `jobtrail-week-${today()}.md`, 'text/markdown'));
 
+// ---------- paste a job link anywhere to add it ----------
+document.addEventListener('paste', (e) => {
+  if (e.target.closest?.('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open]')) return;
+  const text = (e.clipboardData?.getData('text') || '').trim();
+  if (!/^(https?:\/\/)?[\w-]+(\.[\w-]+)+\/\S*$/i.test(text) || !safeUrl(text)) return;
+  e.preventDefault();
+  openEditor(null);
+  form.elements.url.value = safeUrl(text);
+  form.elements.url.dispatchEvent(new Event('change'));
+  form.elements.role.focus();
+});
+
 // ---------- keyboard shortcuts ----------
 $('#shortcuts-close').addEventListener('click', () => closeDialog($('#shortcuts')));
 document.addEventListener('keydown', (e) => {

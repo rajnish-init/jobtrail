@@ -737,3 +737,20 @@ test('"Add another role here" starts a new application at the same company', asy
   assert.equal(ui.$('#form [name=status]').value, 'applied');
   assert.equal(ui.document.activeElement.name, 'role');
 });
+
+test('pasting a job link on the page opens a prefilled editor', async () => {
+  const ui = await boot();
+  const paste = (text, target = ui.document.body) => {
+    const e = new ui.window.Event('paste', { bubbles: true, cancelable: true });
+    e.clipboardData = { getData: () => text };
+    target.dispatchEvent(e);
+    return e;
+  };
+  assert.ok(!paste('just some words').defaultPrevented);
+  assert.ok(!ui.$('#editor').hasAttribute('open'));
+  paste('https://jobs.ashbyhq.com/linear/abc');
+  assert.ok(ui.$('#editor').hasAttribute('open'));
+  assert.equal(ui.$('#form [name=url]').value, 'https://jobs.ashbyhq.com/linear/abc');
+  assert.equal(ui.$('#form [name=company]').value, 'Linear');
+  assert.equal(ui.document.activeElement.name, 'role');
+});
