@@ -22,6 +22,8 @@ export function describe(entry) {
       return 'Followed up';
     case 'note':
       return entry.text;
+    case 'interview':
+      return `Interview${entry.text ? `: ${entry.text}` : ''}`;
     default:
       return entry.text || entry.type;
   }

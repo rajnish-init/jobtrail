@@ -15,3 +15,8 @@ test('older records without history get entries from their dates', () => {
   const t = timeline({ savedOn: '2026-05-01', appliedOn: '2026-05-02', followUps: ['2026-05-10'], respondedOn: '2026-05-12' });
   assert.deepEqual(t.map((e) => `${e.on} ${e.text}`), ['2026-05-12 First response', '2026-05-10 Followed up', '2026-05-02 Applied', '2026-05-01 Saved to the list']);
 });
+
+test('past interviews appear in the timeline', () => {
+  const t = timeline({ history: [{ on: '2026-06-01', type: 'interview', text: 'Recruiter screen' }] });
+  assert.equal(t[0].text, 'Interview: Recruiter screen');
+});

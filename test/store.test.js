@@ -132,3 +132,12 @@ test('batch saves and notifies once', () => {
   assert.deepEqual(seen, ['batch']);
   assert.equal(storage.dump('jobtrail.apps').apps.length, 2);
 });
+
+test('replacing the next interview keeps the old one in history', () => {
+  const s = createStore({ storage: memoryStorage(), clock });
+  const a = s.add({ company: 'A', role: 'R', status: 'interviewing', nextInterview: '2026-06-01T10:00', interviewNote: 'Recruiter screen' });
+  s.update(a.id, { nextInterview: '2026-06-08T15:00', interviewNote: 'Technical' });
+  assert.deepEqual(a.history.at(-1), { on: '2026-06-01', type: 'interview', text: 'Recruiter screen' });
+  s.update(a.id, { notes: 'unrelated edit', nextInterview: '2026-06-08T15:00' });
+  assert.equal(a.history.filter((e) => e.type === 'interview').length, 1, 'unchanged interview is not logged again');
+});

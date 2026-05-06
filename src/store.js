@@ -126,6 +126,10 @@ export function createStore({ storage, clock = () => new Date(), key = KEY } = {
       const app = find(id);
       if (!app) return null;
       const { status, ...rest } = patch;
+      // Rescheduling or booking the next round: keep the previous interview in the history.
+      if ('nextInterview' in rest && app.nextInterview && rest.nextInterview !== app.nextInterview) {
+        log(app, { type: 'interview', on: app.nextInterview.slice(0, 10), text: app.interviewNote || '' });
+      }
       Object.assign(app, rest);
       if (status) applyStatus(app, status);
       commit({ type: 'update', id });

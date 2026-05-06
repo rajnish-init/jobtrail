@@ -118,7 +118,7 @@ export function reached(app, stage) {
   const at = order.indexOf(stage);
   if (order.indexOf(app.status) >= at) return true;
   if (stage === 'interviewing' && (app.interviewed || app.nextInterview)) return true;
-  return (app.history || []).some((e) => order.indexOf(e.to) >= at);
+  return (app.history || []).some((e) => order.indexOf(e.to) >= at || (e.type === 'interview' && at <= 1));
 }
 
 /**
