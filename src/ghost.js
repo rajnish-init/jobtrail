@@ -17,15 +17,19 @@ const AGENCY = [/\bour client\b/i, /on behalf of (a|our) client/i, /confidential
 
 /** "£40k–£120k" / "40,000 - 120,000" / "₹10-40 LPA" -> [min, max] or null */
 export function salaryRange(text) {
-  const nums = [...String(text || '').matchAll(/(\d[\d,.]*)\s*(k|K|lpa|LPA|lakh)?/g)]
-    .map((m) => {
-      const n = parseFloat(m[1].replace(/,/g, ''));
-      return /k/i.test(m[2] || '') ? n * 1000 : n;
-    })
-    .filter((n) => n > 0);
-  if (nums.length < 2) return null;
-  const [a, b] = nums;
-  return a <= b ? [a, b] : [b, a];
+  const parts = [...String(text || '').matchAll(/(\d[\d,.]*)\s*(k|K|lpa|LPA|lakh)?/g)]
+    .map((m) => ({ n: parseFloat(m[1].replace(/,/g, '')), k: /^k$/i.test(m[2] || '') }))
+    .filter((p) => p.n > 0);
+  if (parts.length < 2) return null;
+  let [a, b] = parts;
+  // "60–70k" means 60k–70k: a bare small number borrows the other side's "k".
+  if (a.k !== b.k) {
+    if (!a.k && a.n < 1000) a = { ...a, k: true };
+    if (!b.k && b.n < 1000) b = { ...b, k: true };
+  }
+  const x = a.k ? a.n * 1000 : a.n;
+  const y = b.k ? b.n * 1000 : b.n;
+  return x <= y ? [x, y] : [y, x];
 }
 
 const VAGUE = [/fast[- ]paced/i, /rock ?star/i, /ninja/i, /wear (many|multiple) hats/i, /self[- ]starter/i, /various (duties|tasks)/i, /other duties as assigned/i];

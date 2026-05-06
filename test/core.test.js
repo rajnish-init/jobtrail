@@ -38,6 +38,8 @@ test('ghostScore: medium band', () => {
 test('ghostScore: agency postings and very wide salary ranges', async () => {
   const { salaryRange } = await import('../src/ghost.js');
   assert.deepEqual(salaryRange('£40k–£120k'), [40000, 120000]);
+  assert.deepEqual(salaryRange('£60–70k'), [60000, 70000]);
+  assert.deepEqual(salaryRange('$120k-150,000'), [120000, 150000]);
   assert.deepEqual(salaryRange('90,000 - 110,000 USD'), [90000, 110000]);
   assert.equal(salaryRange('competitive'), null);
   const wide = ghostScore({ salary: '$50k - $200k', description: LONG }, '2026-05-01');
