@@ -866,6 +866,11 @@ window.addEventListener('unhandledrejection', (e) => onCrash(e.reason));
 
 // Offline support. Skipped on file:// and in browsers without service workers.
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  // A new version took over (not the very first install): offer a reload to use it.
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) toast('jobtrail was updated.', { timeout: 0, action: { label: 'Reload', run: () => location.reload() } });
+  });
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 

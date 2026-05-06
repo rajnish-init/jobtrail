@@ -15,6 +15,7 @@ export async function boot(opts = {}) {
   const html = readFileSync(ROOT + 'index.html', 'utf8').replace(/<script[^>]*src="src\/app.js"[^>]*><\/script>/, '');
   const dom = new JSDOM(html, { url: opts.url || 'http://localhost/', pretendToBeVisual: true });
   const w = dom.window;
+  if (opts.beforeScripts) opts.beforeScripts(w);
   for (const [k, v] of Object.entries(opts.storage || {})) w.localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   if (!w.CSS) w.CSS = { escape: (s) => String(s).replace(/[^\w-]/g, (c) => `\\${c}`) };
   globalThis.CSS = w.CSS;

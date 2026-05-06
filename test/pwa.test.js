@@ -35,3 +35,22 @@ test('page has a strict CSP and no inline scripts or handlers', () => {
   assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/, 'no inline <script>');
   assert.doesNotMatch(html, /\son[a-z]+="/i, 'no inline event handlers');
 });
+
+test('an updated service worker shows a reload prompt, but the first install does not', async () => {
+  const fakeSW = (controller) => (w) => {
+    const sw = new w.EventTarget();
+    sw.controller = controller;
+    sw.registered = [];
+    sw.register = (url) => (sw.registered.push(url), Promise.resolve({}));
+    Object.defineProperty(w.navigator, 'serviceWorker', { value: sw, configurable: true });
+  };
+  const first = await boot({ beforeScripts: fakeSW(null) });
+  first.window.navigator.serviceWorker.dispatchEvent(new first.window.Event('controllerchange'));
+  assert.equal(first.toasts().length, 0);
+  first.window.dispatchEvent(new first.window.Event('load'));
+  assert.deepEqual(first.window.navigator.serviceWorker.registered, ['sw.js']);
+
+  const updated = await boot({ beforeScripts: fakeSW({}) });
+  updated.window.navigator.serviceWorker.dispatchEvent(new updated.window.Event('controllerchange'));
+  assert.match(updated.toasts().at(-1), /updated/);
+});
