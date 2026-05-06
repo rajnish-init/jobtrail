@@ -764,3 +764,15 @@ test('board columns are labelled lists of cards', async () => {
   assert.ok(list);
   assert.ok([...list.children].every((li) => li.tagName === 'LI'));
 });
+
+test('the closed column on the board starts folded', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  ui.click('#view-board');
+  const det = ui.$('[data-col="closed"] details');
+  assert.ok(det && !det.open);
+  assert.equal(ui.text(det.querySelector('summary')), 'Show 1');
+  det.open = true;
+  det.dispatchEvent(new ui.window.Event('toggle'));
+  ui.setValue('#search', 'u'); // re-render
+  assert.ok(ui.$('[data-col="closed"] details').open, 'stays open across re-renders');
+});

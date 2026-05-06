@@ -269,12 +269,23 @@ function card(a) {
   </li>`;
 }
 
+// Closed applications pile up; keep that column folded unless asked.
+let closedOpen = false;
+$('#board').addEventListener('toggle', (e) => {
+  if (!e.target.classList?.contains('closed-list')) return;
+  closedOpen = e.target.open;
+  e.target.querySelector('summary').textContent = `${closedOpen ? 'Hide' : 'Show'} ${e.target.querySelectorAll('.job-card').length}`;
+}, true);
+
 function renderBoard(list) {
   const cols = boardColumns(list);
   $('#board').innerHTML = Object.entries(cols)
     .map(([k, items]) => `<section class="col" data-col="${k}" aria-labelledby="col-${k}">
       <h3 id="col-${k}">${TITLE(k)} <span class="count" aria-label="${items.length} applications">${items.length}</span></h3>
-      ${items.length ? `<ul class="cards" aria-labelledby="col-${k}">${items.map(card).join('')}</ul>` : '<p class="empty">Nothing here</p>'}
+      ${!items.length ? '<p class="empty">Nothing here</p>'
+        : k === 'closed'
+          ? `<details class="closed-list"${closedOpen ? ' open' : ''}><summary>${closedOpen ? 'Hide' : 'Show'} ${items.length}</summary><ul class="cards" aria-labelledby="col-${k}">${items.map(card).join('')}</ul></details>`
+          : `<ul class="cards" aria-labelledby="col-${k}">${items.map(card).join('')}</ul>`}
     </section>`)
     .join('');
 }
