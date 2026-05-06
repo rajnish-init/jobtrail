@@ -754,3 +754,13 @@ test('pasting a job link on the page opens a prefilled editor', async () => {
   assert.equal(ui.$('#form [name=company]').value, 'Linear');
   assert.equal(ui.document.activeElement.name, 'role');
 });
+
+test('board columns are labelled lists of cards', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  ui.click('#view-board');
+  const col = ui.$('[data-col="applied"]');
+  assert.equal(ui.document.getElementById(col.getAttribute('aria-labelledby')).firstChild.textContent.trim(), 'Applied');
+  const list = col.querySelector('ul.cards');
+  assert.ok(list);
+  assert.ok([...list.children].every((li) => li.tagName === 'LI'));
+});

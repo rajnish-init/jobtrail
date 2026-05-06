@@ -260,21 +260,21 @@ function card(a) {
   const g = ghostOf(a);
   const since = stageSince(a);
   const days = since ? daysSince(since, today()) : null;
-  return `<article class="job-card" data-id="${a.id}" draggable="true">
+  return `<li class="job-card" data-id="${a.id}" draggable="true">
     <h4><button type="button" class="linkish" data-edit="${a.id}">${esc(a.role)}</button></h4>
     <div class="co">${esc(a.company)}</div>
     <div class="meta">${days != null ? `<span title="Days in this stage">${days}d</span>` : ''}<span class="pill ${g.level}">${g.level}</span></div>
     <label class="sr-only" for="st-${a.id}">Status for ${esc(a.role)} at ${esc(a.company)}</label>
     <select id="st-${a.id}" data-row-status="${a.id}">${STATUSES.map((s) => `<option value="${s}" ${s === a.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
-  </article>`;
+  </li>`;
 }
 
 function renderBoard(list) {
   const cols = boardColumns(list);
   $('#board').innerHTML = Object.entries(cols)
-    .map(([k, items]) => `<section class="col" data-col="${k}" aria-label="${TITLE(k)}, ${items.length}">
-      <h3>${TITLE(k)} <span class="count">${items.length}</span></h3>
-      ${items.map(card).join('') || '<p class="empty">—</p>'}
+    .map(([k, items]) => `<section class="col" data-col="${k}" aria-labelledby="col-${k}">
+      <h3 id="col-${k}">${TITLE(k)} <span class="count" aria-label="${items.length} applications">${items.length}</span></h3>
+      ${items.length ? `<ul class="cards" aria-labelledby="col-${k}">${items.map(card).join('')}</ul>` : '<p class="empty">Nothing here</p>'}
     </section>`)
     .join('');
 }
