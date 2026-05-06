@@ -221,3 +221,6 @@ label.inline { flex-direction: row; align-items: center; gap: 6px; color: var(--
 
 .danger-zone summary { cursor: pointer; color: var(--high); font-size: 0.9rem; }
 button.danger { border-color: var(--danger); color: var(--high); }
+
+.due { font-size: 0.72rem; padding: 0 6px; border-radius: 99px; background: color-mix(in srgb, var(--med) 16%, transparent); color: var(--ink); white-space: nowrap; }
+.due.u3 { background: color-mix(in srgb, var(--high) 18%, transparent); }

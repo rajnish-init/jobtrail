@@ -1,5 +1,5 @@
 import { ghostScore } from './ghost.js';
-import { STATUSES, agenda, stats, outcomes, DEFAULT_RULES } from './followup.js';
+import { STATUSES, agenda, stats, outcomes, nextAction, DEFAULT_RULES } from './followup.js';
 import { toCsv, fromCsv, toBackup, fromBackup, settingsFromBackup, mergeById, withoutDuplicates, findSimilar } from './io.js';
 import { esc, safeUrl, mailtoLink } from './util.js';
 import { addDays, daysBetween } from './dates.js';
@@ -344,9 +344,11 @@ function renderTable() {
       const g = ghostOf(a);
       const href = safeUrl(a.url);
       const title = href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(a.role)}</a>` : esc(a.role);
+      const next = !a.snoozedUntil || daysSince(a.snoozedUntil, today()) >= 0 ? nextAction(a, new Date(), store.settings.rules) : null;
+      const due = next ? `<span class="due u${next.urgency}" title="${esc(next.text)}">${DUE_LABEL[next.kind] || 'due'}</span>` : '';
       return `<tr${selected.has(a.id) ? ' class="selected"' : ''}>
         <td class="sel"><input type="checkbox" data-select="${a.id}" ${selected.has(a.id) ? 'checked' : ''} aria-label="Select ${esc(a.role)} at ${esc(a.company)}"></td>
-        <td>${title}<div class="co">${[a.company, a.location, MODE[a.workMode], a.source].filter(Boolean).map(esc).join(' · ')}</div></td>
+        <td>${title} ${due}<div class="co">${[a.company, a.location, MODE[a.workMode], a.source].filter(Boolean).map(esc).join(' · ')}</div></td>
         <td><select data-row-status="${a.id}" aria-label="Status for ${esc(a.role)} at ${esc(a.company)}">${STATUSES.map((s) => `<option ${s === a.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
         <td data-label="Applied">${fmt(a.appliedOn)}</td>
         <td data-label="Ghost risk"><span class="pill ${g.level}" title="${esc(g.reasons.map((r) => r.text).join('\n'))}">${g.level} · ${g.score}</span></td>
@@ -357,6 +359,7 @@ function renderTable() {
   renderBulk();
 }
 
+const DUE_LABEL = { 'follow-up': 'follow up', close: 'gone quiet', apply: 'apply', interview: 'interview soon', decide: 'decide' };
 const PAGE = 100;
 let limit = PAGE;
 $('#show-more').addEventListener('click', () => {

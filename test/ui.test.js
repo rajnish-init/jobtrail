@@ -695,3 +695,11 @@ test('delete all data wipes applications and settings, with undo', async () => {
   assert.equal(back.apps.length, 1);
   assert.equal(back.settings.weeklyGoal, 9);
 });
+
+test('rows that need action carry a badge matching the today list', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  const row = (name) => ui.$$('#apps tr').find((r) => r.textContent.includes(name));
+  assert.equal(ui.text(row('Globex').querySelector('.due')), 'follow up');
+  assert.equal(ui.text(row('Northwind').querySelector('.due')), 'interview soon');
+  assert.equal(ui.text(row('Initech').querySelector('.due')), 'gone quiet');
+});
