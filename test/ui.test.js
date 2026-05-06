@@ -776,3 +776,12 @@ test('the closed column on the board starts folded', async () => {
   ui.setValue('#search', 'u'); // re-render
   assert.ok(ui.$('[data-col="closed"] details').open, 'stays open across re-renders');
 });
+
+test('logging a follow-up can be undone', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'g', company: 'Globex', role: 'SRE', status: 'applied', appliedOn: daysAgo(9), followUps: [] }] } });
+  ui.click('[data-followed="g"]');
+  assert.equal(ui.stored()[0].followUps.length, 1);
+  ui.click(ui.$$('#toasts button').find((b) => b.textContent === 'Undo'));
+  assert.equal(ui.stored()[0].followUps.length, 0);
+  assert.match(ui.text('#agenda'), /Globex/);
+});

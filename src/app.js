@@ -673,7 +673,9 @@ document.addEventListener('click', async (e) => {
     const app = store.snooze(t.dataset.snooze, 3);
     toast(`Snoozed ${app.role} at ${app.company} for 3 days`, { action: { label: 'Undo', run: () => store.revert(before) } });
   } else if (t.dataset.followed) {
-    store.followUp(t.dataset.followed);
+    const before = store.snapshot(t.dataset.followed);
+    const app = store.followUp(t.dataset.followed);
+    toast(`Logged a follow-up to ${app.company}`, { action: { label: 'Undo', run: () => store.revert(before) } });
   } else if (t.dataset.status) {
     const [id, status] = t.dataset.status.split(':');
     store.setStatus(id, status);
