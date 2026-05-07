@@ -302,3 +302,11 @@ test('ghostScore does not penalise a missing salary when one was entered', () =>
   assert.equal(ghostScore({ salaryListed: false, description: LONG }, '2026-05-01').score, 10);
   assert.equal(ghostScore({ salaryListed: false, salary: '£60–70k', description: LONG }, '2026-05-01').score, 0);
 });
+
+test('nextUp finds the first future reminder', async () => {
+  const { nextUp } = await import('../src/followup.js');
+  const n = nextUp([{ id: 1, role: 'Dev', company: 'Acme', status: 'applied', appliedOn: daysAgo(4) }], TODAY);
+  assert.equal(n.inDays, 3);
+  assert.equal(n.app.company, 'Acme');
+  assert.equal(nextUp([{ status: 'rejected', appliedOn: daysAgo(4) }], TODAY), null);
+});

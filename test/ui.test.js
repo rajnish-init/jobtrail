@@ -39,7 +39,7 @@ test('following up removes the item from today and records the date', async () =
     storage: { 'jobtrail.apps': [{ id: 'g', company: 'Globex', role: 'SRE', status: 'applied', appliedOn: daysAgo(9), followUps: [] }] },
   });
   ui.click('[data-followed="g"]');
-  assert.doesNotMatch(ui.text('#agenda'), /Globex/);
+  assert.doesNotMatch(ui.dueText(), /Globex/);
   assert.equal(ui.stored()[0].followUps.length, 1);
 });
 
@@ -265,7 +265,7 @@ test('editor shows date fields that fit the status', async () => {
 test('snoozing hides an item from today and can be undone', async () => {
   const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'g', company: 'Globex', role: 'SRE', status: 'applied', appliedOn: daysAgo(9), followUps: [] }] } });
   ui.click('[data-snooze="g"]');
-  assert.doesNotMatch(ui.text('#agenda'), /Globex/);
+  assert.doesNotMatch(ui.dueText(), /Globex/);
   assert.equal(ui.stored()[0].snoozedUntil, daysAgo(-3));
   ui.click(ui.$$('#toasts button').find((b) => b.textContent === 'Undo'));
   assert.match(ui.text('#agenda'), /Globex/);
@@ -274,7 +274,7 @@ test('snoozing hides an item from today and can be undone', async () => {
 
 test('settings change when follow-ups are suggested', async () => {
   const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'a', company: 'Acme', role: 'Dev', status: 'applied', appliedOn: daysAgo(4), followUps: [] }] } });
-  assert.doesNotMatch(ui.text('#agenda'), /Acme/);
+  assert.doesNotMatch(ui.dueText(), /Acme/);
   ui.click('#open-settings');
   assert.equal(ui.$('#settings-form [name=firstFollowUp]').value, '7');
   ui.setValue('#settings-form [name=firstFollowUp]', '3');
@@ -784,4 +784,9 @@ test('logging a follow-up can be undone', async () => {
   ui.click(ui.$$('#toasts button').find((b) => b.textContent === 'Undo'));
   assert.equal(ui.stored()[0].followUps.length, 0);
   assert.match(ui.text('#agenda'), /Globex/);
+});
+
+test('a quiet today list says what is coming next', async () => {
+  const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'a', company: 'Acme', role: 'Dev', status: 'applied', appliedOn: daysAgo(5), followUps: [] }] } });
+  assert.equal(ui.text('#agenda'), 'Nothing needs you today. Next up in 2 days: Dev at Acme.');
 });

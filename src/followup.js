@@ -177,6 +177,17 @@ function median(xs) {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
+/** The next thing that will need you, looking up to `horizon` days ahead. */
+export function nextUp(apps, today = new Date(), rules = DEFAULT_RULES, horizon = 14) {
+  const base = todayISO(today);
+  for (let d = 1; d <= horizon; d++) {
+    const day = addDays(base, d);
+    const [first] = agenda(apps, new Date(`${day}T12:00:00`), rules);
+    if (first) return { ...first, on: day, inDays: d };
+  }
+  return null;
+}
+
 /** Applications that need something from you today, most urgent first. */
 export function agenda(apps, today = new Date(), rules = DEFAULT_RULES) {
   return apps

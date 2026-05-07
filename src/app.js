@@ -1,5 +1,5 @@
 import { ghostScore } from './ghost.js';
-import { STATUSES, agenda, stats, outcomes, nextAction, DEFAULT_RULES } from './followup.js';
+import { STATUSES, agenda, stats, outcomes, nextAction, nextUp, DEFAULT_RULES } from './followup.js';
 import { toCsv, fromCsv, toBackup, fromBackup, settingsFromBackup, mergeById, withoutDuplicates, findSimilar } from './io.js';
 import { esc, safeUrl, mailtoLink } from './util.js';
 import { addDays, daysBetween } from './dates.js';
@@ -165,7 +165,9 @@ function renderAgenda() {
   // "(3) jobtrail" in the tab, so a pinned tab shows when something needs you.
   document.title = `${items.length ? `(${items.length}) ` : ''}${DEMO ? 'jobtrail demo' : 'jobtrail'}`;
   if (!items.length) {
-    $('#agenda').innerHTML = `<li class="empty">${store.apps.length ? 'Nothing needs you today.' : 'Add your first application to get started.'}</li>`;
+    const upcoming = store.apps.length ? nextUp(store.apps, new Date(), store.settings.rules) : null;
+    const hint = upcoming ? ` Next up ${upcoming.inDays === 1 ? 'tomorrow' : `in ${upcoming.inDays} days`}: ${esc(upcoming.app.role)} at ${esc(upcoming.app.company)}.` : '';
+    $('#agenda').innerHTML = `<li class="empty">${store.apps.length ? `Nothing needs you today.${hint}` : 'Add your first application to get started.'}</li>`;
     return;
   }
   $('#agenda').innerHTML = items

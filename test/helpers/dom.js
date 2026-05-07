@@ -64,8 +64,10 @@ export async function boot(opts = {}) {
     input.dispatchEvent(new w.Event('change', { bubbles: true }));
     await new Promise((r) => setTimeout(r, 0));
   };
+  /** Text of the items due today (not the empty-state message). */
+  const dueText = () => $$('#agenda > li:not(.empty)').map((l) => l.textContent).join(' ');
   const toasts = () => $$('#toasts .toast span').map((e) => e.textContent);
-  return { window: w, document: w.document, $, $$, text, click, setValue, downloads, lastDownload, alerts, stored, chooseFile, toasts };
+  return { window: w, document: w.document, $, $$, text, click, setValue, downloads, lastDownload, alerts, stored, chooseFile, toasts, dueText };
 }
 
 export const daysAgo = (n) => {
