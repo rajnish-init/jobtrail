@@ -810,3 +810,14 @@ test('search results are announced to screen readers', async () => {
   assert.equal(ui.text('#result-count'), '0 applications shown');
   assert.equal(ui.$('#result-count').getAttribute('aria-live'), 'polite');
 });
+
+test('ghost scores explain themselves without hovering', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  const row = ui.$$('#apps tr').find((r) => r.textContent.includes('Initech'));
+  const pill = row.querySelector('button.pill');
+  assert.match(pill.getAttribute('aria-label'), /^Ghost risk high, 100 out of 100: .*Reposted 3 times/);
+  ui.click(pill);
+  assert.ok(ui.$('#editor').hasAttribute('open'));
+  assert.ok(ui.document.activeElement.closest('fieldset').querySelector('#ghost-live'));
+  assert.ok(ui.$$('#ghost-reasons li').length >= 3);
+});

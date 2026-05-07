@@ -374,7 +374,7 @@ function renderTable() {
         <td>${title} ${due}<div class="co">${[a.company, a.location, MODE[a.workMode], a.source].filter(Boolean).map(esc).join(' · ')}</div></td>
         <td><select data-row-status="${a.id}" aria-label="Status for ${esc(a.role)} at ${esc(a.company)}">${STATUSES.map((s) => `<option ${s === a.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
         <td data-label="Applied">${fmt(a.appliedOn)}</td>
-        <td data-label="Ghost risk"><span class="pill ${g.level}" title="${esc(g.reasons.map((r) => r.text).join('\n'))}">${g.level} · ${g.score}</span></td>
+        <td data-label="Ghost risk"><button type="button" class="pill ${g.level}" data-ghost="${a.id}" title="${esc(g.reasons.map((r) => r.text).join('\n'))}" aria-label="Ghost risk ${g.level}, ${g.score} out of 100${g.reasons.length ? `: ${esc(g.reasons.map((r) => r.text).join(' '))}` : ''}. Open the ghost check.">${g.level} · ${g.score}</button></td>
         <td class="actions"><button class="small" data-edit="${a.id}" aria-label="Edit ${esc(a.role)} at ${esc(a.company)}">Edit</button> <button class="small" data-del="${a.id}" aria-label="Delete ${esc(a.role)} at ${esc(a.company)}" title="Delete">✕</button></td>
       </tr>`;
     })
@@ -690,6 +690,12 @@ document.addEventListener('click', async (e) => {
     const app = store.setStatus(t.dataset.replied, 'screening');
     toast(`Moved ${app.role} at ${app.company} to screening`, { action: { label: 'Undo', run: () => store.revert(before) } });
     openEditor(store.find(app.id)); // most replies come with a call to schedule
+  } else if (t.dataset.ghost) {
+    // Tap or keyboard: open the editor at the ghost check, where every reason is listed.
+    openEditor(store.find(t.dataset.ghost));
+    const fs = $('#ghost-live').closest('fieldset');
+    fs.scrollIntoView({ block: 'center' });
+    fs.querySelector('input, select, textarea')?.focus();
   } else if (t.dataset.snooze) {
     const before = store.snapshot(t.dataset.snooze);
     const app = store.snooze(t.dataset.snooze, 3);
