@@ -1,6 +1,6 @@
 {
   "name": "jobtrail",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A job application tracker that tells you who to follow up with today and flags likely ghost jobs before you apply.",
   "type": "module",
   "scripts": {
