@@ -4,7 +4,7 @@
   "description": "A job application tracker that tells you who to follow up with today and flags likely ghost jobs before you apply.",
   "type": "module",
   "scripts": {
-    "start": "python3 -m http.server 8081",
+    "start": "node scripts/serve.js",
     "test": "node --test test/",
     "test:tz": "TZ=Asia/Kolkata node --test test/ && TZ=America/Los_Angeles node --test test/"
   },
