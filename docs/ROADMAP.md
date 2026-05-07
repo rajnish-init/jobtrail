@@ -5,7 +5,7 @@ want two things a spreadsheet won't give them: a nudge about who to follow up wi
 and a warning before they spend an evening on a listing that was never really open.
 It's a static, private, no-signup web app. All data lives in the browser.
 
-## Where it stands (v0.1)
+## Where it started (v0.1)
 
 - Today list with follow-up rules and drafted emails
 - Ghost job score with reasons
@@ -17,14 +17,14 @@ It's a static, private, no-signup web app. All data lives in the browser.
 
 | | Huntr | Teal | Simplify | jobtrail |
 |---|---|---|---|---|
-| Kanban board | ✓ | ✓ | list | **planned** |
-| Contacts per job | ✓ | ✓ | – | **planned** (contact + email) |
-| Interview dates & reminders | ✓ | partial | – | **planned** |
+| Kanban board | ✓ | ✓ | list | ✓ |
+| Contacts per job | ✓ | ✓ | – | ✓ (contact + email) |
+| Interview dates & reminders | ✓ | partial | – | ✓ (+ .ics) |
 | Follow-up nudges with drafts | – | partial | ✓ | ✓ |
 | Ghost job detection | – | – | – | ✓ |
-| Keywords from job description | ✓ | ✓ | ✓ | **planned** |
-| Works offline, no account | – | – | – | **planned** (PWA) |
-| Full data export | CSV | CSV | – | **planned** (JSON backup) |
+| Keywords from job description | ✓ | ✓ | ✓ | ✓ |
+| Works offline, no account | – | – | – | ✓ (PWA) |
+| Full data export | CSV | CSV | – | ✓ (JSON + CSV) |
 
 ## Prioritised plan
 
@@ -73,3 +73,32 @@ It's a static, private, no-signup web app. All data lives in the browser.
 - Content Security Policy, global error banner with backup link
 - Onboarding empty state, isolated demo mode
 - CI workflow, updated README and CHANGELOG
+
+## Status after 0.2.0 (7 May 2026)
+
+Everything in P0–P4 above has shipped. See [CHANGELOG.md](../CHANGELOG.md) for the list.
+Work turned up a few problems that weren't in the original plan, and they were fixed too:
+
+- Imported dates shifted by a day east of UTC
+- Follow-ups from the "applied" stage muted interview reminders
+- Interview rate dropped when an interview ended in rejection
+- "60–70k" salary ranges were misread
+- Long job descriptions could fill the ~5 MB storage quota (now measured and warned about)
+- Search slowed badly at about 2,000 applications (now paged, debounced, and scored once)
+- CSV exports were open to spreadsheet formula injection
+- Import wasn't reachable by keyboard
+
+### Deliberately not done
+
+- **Accounts or cloud sync.** Local-only is the point. Backups (with reminders) cover moving devices.
+- **Browser extension to capture jobs from job boards.** It's a separate project. Pasting a link anywhere, with
+  autofill from ATS URLs, covers most of the benefit.
+- **Push or OS notifications.** A static site can't schedule them reliably without a server. The tab-title count
+  and calendar export are the honest alternative.
+- **AI resume tailoring.** It would need a third-party API and would send your data off the device.
+
+### Ideas for later
+
+- Encrypted backup file for cloud folders (Dropbox, iCloud) as poor-man's sync
+- Per-company view: all roles, contacts and history at one employer
+- Optional reminder digest as an .ics feed regenerated on each backup
