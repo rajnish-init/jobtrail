@@ -20,6 +20,12 @@ export function safeUrl(raw) {
   }
 }
 
+/** Web search for the role on the company's own careers site: the quickest ghost-job check. */
+export function careersSearchUrl(company, role) {
+  const q = `${company} careers ${role}`.replace(/\s+/g, ' ').trim();
+  return `https://duckduckgo.com/?q=${encodeURIComponent(q)}`;
+}
+
 const EMAIL = /^[^\s@<>"?&,;]+@[^\s@<>"?&,;]+\.[^\s@<>"?&,;]+$/;
 
 /** mailto: link with subject and body. Uses encodeURIComponent (URLSearchParams would turn spaces into "+"). */

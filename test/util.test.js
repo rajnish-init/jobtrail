@@ -31,3 +31,8 @@ test('mailtoLink encodes subject and body, drops invalid addresses', async () =>
   assert.match(mailtoLink('x@y.test?cc=evil@z.test', 's', 'b'), /^mailto:\?subject=/);
   assert.equal(mailtoLink('', 's', 'b'), 'mailto:?subject=s&body=b');
 });
+
+test('careersSearchUrl builds an encoded search', async () => {
+  const { careersSearchUrl } = await import('../src/util.js');
+  assert.equal(careersSearchUrl('AT&T', ' Data  Engineer '), 'https://duckduckgo.com/?q=AT%26T%20careers%20Data%20Engineer');
+});

@@ -790,3 +790,13 @@ test('a quiet today list says what is coming next', async () => {
   const ui = await boot({ storage: { 'jobtrail.apps': [{ id: 'a', company: 'Acme', role: 'Dev', status: 'applied', appliedOn: daysAgo(5), followUps: [] }] } });
   assert.equal(ui.text('#agenda'), 'Nothing needs you today. Next up in 2 days: Dev at Acme.');
 });
+
+test('ghost check links to a careers-page search for the company', async () => {
+  const ui = await boot();
+  ui.click('#add');
+  assert.ok(ui.$('#careers-check').hidden);
+  ui.setValue('#form [name=company]', 'Globex');
+  ui.setValue('#form [name=role]', 'SRE');
+  assert.ok(!ui.$('#careers-check').hidden);
+  assert.match(ui.$('#careers-check').href, /q=Globex%20careers%20SRE$/);
+});

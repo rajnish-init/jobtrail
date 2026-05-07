@@ -1,7 +1,7 @@
 import { ghostScore } from './ghost.js';
 import { STATUSES, agenda, stats, outcomes, nextAction, nextUp, DEFAULT_RULES } from './followup.js';
 import { toCsv, fromCsv, toBackup, fromBackup, settingsFromBackup, mergeById, withoutDuplicates, findSimilar } from './io.js';
-import { esc, safeUrl, mailtoLink } from './util.js';
+import { esc, safeUrl, mailtoLink, careersSearchUrl } from './util.js';
 import { addDays, daysBetween } from './dates.js';
 import { createStore, uid } from './store.js';
 import { toast } from './toast.js';
@@ -589,8 +589,18 @@ function renderKeywords() {
     : '';
 }
 
+function updateCareersLink() {
+  const c = form.elements.company.value.trim();
+  const link = $('#careers-check');
+  link.hidden = !c;
+  if (c) link.href = careersSearchUrl(c, form.elements.role.value);
+}
+form.elements.company.addEventListener('input', updateCareersLink);
+form.elements.role.addEventListener('input', updateCareersLink);
+
 function updateGhostPreview() {
   renderKeywords();
+  updateCareersLink();
   const g = ghostScore({ ...ghostFromForm(), salary: form.elements.salary.value }, today());
   const pill = $('#ghost-live');
   pill.className = `pill ${g.level}`;
