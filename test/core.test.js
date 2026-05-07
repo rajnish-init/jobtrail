@@ -310,3 +310,15 @@ test('nextUp finds the first future reminder', async () => {
   assert.equal(n.app.company, 'Acme');
   assert.equal(nextUp([{ status: 'rejected', appliedOn: daysAgo(4) }], TODAY), null);
 });
+
+test('agenda breaks ties by longest wait', () => {
+  const list = agenda(
+    [
+      { id: 'recent', status: 'applied', appliedOn: daysAgo(8) },
+      { id: 'oldest', status: 'applied', appliedOn: daysAgo(20) },
+      { id: 'mid', status: 'applied', appliedOn: daysAgo(12) },
+    ],
+    TODAY,
+  );
+  assert.deepEqual(list.map((x) => x.app.id), ['oldest', 'mid', 'recent']);
+});

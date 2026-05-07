@@ -188,11 +188,19 @@ export function nextUp(apps, today = new Date(), rules = DEFAULT_RULES, horizon 
   return null;
 }
 
+/** Within the same urgency: soonest interview or deadline first, then whoever has waited longest. */
+function waitKey(app) {
+  const dated = app.nextInterview || app.offerDeadline || app.applyBy;
+  if (dated) return dayNumber(dated) - 100000; // dated items before open-ended waits
+  const last = latest([app.lastContactOn, app.appliedOn, app.savedOn, ...(app.followUps || [])]);
+  return last ? dayNumber(last) : 0;
+}
+
 /** Applications that need something from you today, most urgent first. */
 export function agenda(apps, today = new Date(), rules = DEFAULT_RULES) {
   return apps
     .filter((app) => !app.snoozedUntil || daysBetween(today, app.snoozedUntil) <= 0)
     .map((app) => ({ app, action: nextAction(app, today, rules) }))
     .filter((x) => x.action)
-    .sort((a, b) => b.action.urgency - a.action.urgency);
+    .sort((a, b) => b.action.urgency - a.action.urgency || waitKey(a.app) - waitKey(b.app));
 }
