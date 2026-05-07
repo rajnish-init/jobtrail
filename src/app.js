@@ -242,6 +242,14 @@ document.querySelector('#table-view thead').addEventListener('click', (e) => {
   renderTable();
 });
 
+// Screen readers hear how many results a search or filter left, without re-reading the table.
+let lastCount = null;
+function announceCount(n) {
+  if (n === lastCount) return;
+  lastCount = n;
+  $('#result-count').textContent = `${n} application${n === 1 ? '' : 's'} shown`;
+}
+
 let view = 'table';
 
 function setView(v) {
@@ -343,9 +351,11 @@ function renderTable() {
   }
   if (!rows.length) {
     const what = query.trim() ? `matching “${esc(query.trim())}”` : '';
+    announceCount(0);
     $('#apps').innerHTML = `<tr><td colspan="6" class="empty">No ${f === 'all' ? '' : f + ' '}applications ${what}.</td></tr>`;
     return;
   }
+  announceCount(rows.length);
   // Long lists render in pages: thousands of rows make every keystroke slow.
   const page = rows.slice(0, limit);
   shown = page.map((a) => a.id);

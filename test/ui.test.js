@@ -800,3 +800,13 @@ test('ghost check links to a careers-page search for the company', async () => {
   assert.ok(!ui.$('#careers-check').hidden);
   assert.match(ui.$('#careers-check').href, /q=Globex%20careers%20SRE$/);
 });
+
+test('search results are announced to screen readers', async () => {
+  const ui = await boot({ url: 'http://localhost/?demo' });
+  assert.equal(ui.text('#result-count'), '4 applications shown');
+  ui.setValue('#search', 'globex');
+  assert.equal(ui.text('#result-count'), '1 application shown');
+  ui.setValue('#search', 'zzz');
+  assert.equal(ui.text('#result-count'), '0 applications shown');
+  assert.equal(ui.$('#result-count').getAttribute('aria-live'), 'polite');
+});
