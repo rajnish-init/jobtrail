@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/serve.js",
-    "test": "node --test test/",
-    "test:tz": "TZ=Asia/Kolkata node --test test/ && TZ=America/Los_Angeles node --test test/"
+    "test": "node --test test/*.test.js",
+    "test:tz": "TZ=Asia/Kolkata node --test test/*.test.js && TZ=America/Los_Angeles node --test test/*.test.js"
   },
   "engines": {
     "node": ">=20"
